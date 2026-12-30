@@ -1,23 +1,23 @@
-[b]Settings: units, theme and language[/b]
+[b]Every building on the map, and an icon for each kind of transport[/b]
 [list]
-[*] New: imperial units (feet and miles). Metric is still the default.
-[*] New: dark theme for menus and panels. The map keeps its colors.
-[*] You can now pick a language for the map and keep it, whatever language the game uses.
+[*] Fixed: many buildings were missing from the map. Decorative parks and parking lots, hotels, the fishing industry, disaster and race buildings, and Workshop buildings now appear. Thanks to the player who sent the list!
+[*] New: metro, train, tram, taxi, ship, plane and the other kinds of transport now show their own name and icon. Before, every station was labeled Transport, with a bus icon.
+[*] Improved: Workshop buildings show a clean name, without the number and the _Data ending.
 [/list]
-To find them, click [b]Settings[/b] in your map library, or open the ⋮ menu on the map. Restart the game to get the update.
+Restart the game to get the update, then save your city again. If you import map files by hand, import them again. Still missing a building? Leave a comment with its name or Workshop link.
 
-[b]Configurações: unidades, tema e idioma[/b]
+[b]Todos os prédios no mapa e um ícone para cada tipo de transporte[/b]
 [list]
-[*] Novo: unidades imperiais (pés e milhas). O padrão continua sendo o métrico.
-[*] Novo: tema escuro nos menus e painéis. O mapa mantém as cores.
-[*] Agora dá para escolher o idioma do mapa e manter essa escolha, qualquer que seja o idioma do jogo.
+[*] Correção: muitos prédios não apareciam no mapa. Agora aparecem parques e estacionamentos decorativos, hotéis, a indústria pesqueira, prédios de desastres e de corridas e os prédios da Oficina. Obrigado a quem mandou a lista!
+[*] Novo: metrô, trem, VLT, táxi, navio, avião e os outros tipos de transporte agora mostram nome e ícone próprios. Antes, toda estação aparecia como Transporte, com ícone de ônibus.
+[*] Melhoria: os prédios da Oficina mostram o nome limpo, sem o número e sem o _Data no final.
 [/list]
-Para encontrar, clique em [b]Configurações[/b] na biblioteca de mapas ou abra o menu ⋮ no mapa. Reinicie o jogo para receber a atualização.
+Reinicie o jogo para receber a atualização e salve a cidade de novo. Se você importa os arquivos de mapa à mão, importe de novo. Ainda falta algum prédio? Deixe um comentário com o nome ou o link da Oficina.
 
-[b]Configuración: unidades, tema e idioma[/b]
+[b]Todos los edificios en el mapa y un icono para cada tipo de transporte[/b]
 [list]
-[*] Nuevo: unidades imperiales (pies y millas). El sistema métrico sigue siendo el predeterminado.
-[*] Nuevo: tema oscuro en los menús y paneles. El mapa mantiene sus colores.
-[*] Ahora puedes elegir el idioma del mapa y mantenerlo, sea cual sea el idioma del juego.
+[*] Corrección: muchos edificios no aparecían en el mapa. Ahora aparecen parques y aparcamientos decorativos, hoteles, la industria pesquera, edificios de desastres y de carreras, y los edificios de Workshop. ¡Gracias a quien envió la lista!
+[*] Nuevo: metro, tren, tranvía, taxi, barco, avión y los demás tipos de transporte ahora muestran su propio nombre e icono. Antes, todas las estaciones aparecían como Transporte, con un icono de autobús.
+[*] Mejora: los edificios de Workshop muestran el nombre limpio, sin el número ni el _Data del final.
 [/list]
-Para encontrarlo, haz clic en [b]Configuración[/b] en la biblioteca de mapas o abre el menú ⋮ en el mapa. Reinicia el juego para recibir la actualización.
+Reinicia el juego para recibir la actualización y vuelve a guardar la ciudad. Si importas los archivos de mapa a mano, impórtalos de nuevo. ¿Todavía falta algún edificio? Deja un comentario con su nombre o el enlace de Workshop.
