@@ -1381,7 +1381,7 @@
   /* =============================== mapas do jogo (servidos pelo mod) =============================== */
   // Importa o export mais recente de cada cidade que ainda não está na biblioteca (substitui a versão anterior daquela cidade).
   const PULAR = 'moderncsl:semMapa';   // exports antigos sem a seção "map": não baixar de novo
-  const VERSAO_DADOS = 2;   // aumente quando a importação gravar campos novos: os mapas do jogo são relidos uma vez
+  const VERSAO_DADOS = 3;   // aumente quando a importação gravar campos novos: os mapas do jogo são relidos uma vez
   const doMod = a => ({ ...a, ler: async () => { const r = await fetch('/mod/file/' + encodeURIComponent(a.file)); if (!r.ok) throw new Error('HTTP ' + r.status); return new File([await r.blob()], a.file); } });
   // arqs: exports do mais novo para o mais antigo, do mod (doMod) ou da pasta (Pasta.listar)
   async function sincronizar(arqs) {

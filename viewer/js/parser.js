@@ -71,6 +71,18 @@
     return [k, (t ? 1 : 0) | (e ? 2 : 0)];
   }
 
+  // Regra: todo prédio aparece no mapa, menos o que está nesta lista. São peças do jogo (pilares, trevos prontos, junções,
+  // pontos de animais) e pedras. O export do mod traz a IA do prédio; sem ela (.cslmap, .cmm), vale o nome.
+  const PECA_AI = /^(Building|Intersection|WildlifeSpawnPoint|CableCarPylon|MonorailPylon|PowerPole|WaterJunction)AI$/;
+  const PECA_NOME = /pillar|pylon|wire anchor|^(Water|Heating) Pipe Junction$|^Electricity Pole$|^Concourse Node Building$|^Wildlife Spawn Point|^Runway (Landing|Takeoff|Owner)/i;
+  const PEDRA = /^(Rock (Formation|Area)|Boulder|Cliff|Cave) \d/;
+  function foraDoMapa(b) {
+    const nome = b.name || '';
+    if (/^(Road|Train) Connection/.test(nome) || (PEDRA.test(nome) && (!b.ai || b.ai === 'DecorationBuildingAI'))) return true;
+    if (b.ai) return PECA_AI.test(b.ai);
+    return PECA_NOME.test(nome) || (b.srv === 'Road' && /Highway|Road$/.test(b.icls || ''));   // trevos prontos usam a classe da via
+  }
+
   // Possíveis campos com nome próprio do edifício (o formato do arquivo não é documentado).
   const BLD_NOME_ATTRS = ['customName', 'CustomName', 'cname', 'bname', 'label', 'title', 'display', 'displayName'];
   const BLD_NOME_KIDS = ['CustomName', 'customName', 'BuildingName', 'DisplayName', 'Label', 'Title'];
@@ -97,6 +109,7 @@
         sub.includes('Oil') ? 'Indústria de petróleo' : sub.includes('Ore') ? 'Mineração' : 'Indústria', pt];
     }
     if (name === 'Dam Node Building') return ['ene', null, 'Barragem (estrutura)', 'Barragem'];
+    if (foraDoMapa(b)) return [null, null, '', pt];
     if (name === 'Cemetery' || name === 'Crematory') return ['svc', 'fun', pt, pt];
     // DLC Campus: as partes de um prédio (alas, arquibancadas) e a decoração aparecem no mapa, mas sem pino ([4])
     if (srv === 'PlayerEducation' || srv === 'VarsitySports')
@@ -104,8 +117,11 @@
     const poi = { Education: 'edu', HealthCare: 'hea', FireDepartment: 'fire', PoliceDepartment: 'pol',
       Garbage: 'gar', Water: 'wat', Electricity: 'ene', PublicTransport: 'trn', Monument: 'mon', Museums: 'mon' }[srv];
     if (poi) return ['svc', poi, pt, pt];
-    if (srv === 'Beautification' && sub === 'BeautificationParks') return ['park', null, 'Parque', pt];
-    return [null, null, '', pt];
+    const filho = !!b.prntb && b.prntb !== '0';   // parte de outro prédio: aparece, mas sem pino
+    if (srv === 'Beautification') return b.ai === 'TransportStationAI' ? ['svc', 'trn', pt, pt, filho] : ['park', null, b.ai === 'DecorationBuildingAI' ? 'Edifício' : 'Parque', pt];
+    if (srv === 'Fishing') return ['in', null, 'Indústria pesqueira', pt];
+    if (['Hotel', 'Race', 'Tourism'].includes(srv)) return ['svc', 'mon', pt, pt, filho];
+    return ['svc', 'svc', pt, pt, filho || /Toll ?Booth/i.test(name)];   // desastres, manutenção de vias e qualquer tipo que ainda não conhecemos
   }
 
   // ---------------------------------------------------------------- terreno
@@ -458,7 +474,7 @@
     // mesmas exclusões do CSL Map View; prédios auxiliares (pilares, postes, junções de cano) ficam fora
     const NET_FORA = /^((Ship|Airplane) Path|Water Pipe|Transport Connection)$/, BLD_FORA = /Pillar|Pylon|^Water Pipe Junction$|^Electricity Pole$|^(Road|Train) Connection$/;
     const segs = m.nets.filter(s => !NET_FORA.test(s.icls || '')).map(s => ({ id: String(s.id), sn: String(s.sn), en: String(s.en), icls: s.icls || '', nome: s.prefab || '', rua: (s.name || '').trim(), width: s.w || 8, pts: tri(s.pts) }));
-    const blds = (m.buildings || []).filter(b => b.parent || !BLD_FORA.test(b.prefab || '')).map(b => ({ id: String(b.id), name: b.prefab || '', srv: b.srv || '', subsrv: b.sub || '', icls: b.icls || '',
+    const blds = (m.buildings || []).filter(b => b.parent || !BLD_FORA.test(b.prefab || '')).map(b => ({ id: String(b.id), name: b.prefab || '', srv: b.srv || '', subsrv: b.sub || '', icls: b.icls || '', ai: b.ai || '',
       prntb: b.parent ? String(b.parent) : '', subb: b.subb ? String(b.subb) : '', proprio: '', pts: tri(b.pts) }));   // nomes próprios: mesclarModern
     const ptipo = new Map((m.parks || []).map(p => [p.id, p.type]));
     const dists = (j.districts || []).map(d => [d.name, d.label[0], d.label[1]]);
