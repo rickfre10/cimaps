@@ -16,6 +16,8 @@ What we would like to do next. There are no dates, and the order may change.
   are too full or almost empty, long queues, and trips between districts that public transport does not serve well.
 - **Transit maps and diagrams.** Create maps of the metro and of the public transport network as a whole, including simplified
   diagrams like the ones found in stations.
+- **Edit buildings on the map.** Fix the category or the name of a building, which helps most with Workshop assets, and keep the
+  change: when a newer export of the same city is opened, it is applied again to every building that still exists.
 - **3D view.** See the city in 3D. The exported file already has the height of the terrain and of the buildings.
 
 ## Suggest something
