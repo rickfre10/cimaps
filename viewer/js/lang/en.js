@@ -248,7 +248,7 @@ I18N.add('en', {
     'Escritório de Opressão': 'Oppression Office', 'Ginásio esportivo': 'Sports Hall and Gymnasium', 'Casa de repouso': 'Eldercare',
     'Fonte decorativa': 'Fancy Fountain', 'Biblioteca': 'Library', 'Armazém com ramal ferroviário': 'Warehouse with Railway Connection',
     'Residencial': 'Residential', 'Comercial': 'Commercial', 'Industrial': 'Industrial', 'Escritórios': 'Office',
-    'baixa densidade': 'low density', 'alta densidade': 'high density', 'Indústria de petróleo': 'Oil industry', 'Mineração': 'Ore industry',
+    'baixa densidade': 'low density', 'alta densidade': 'high density', 'Indústria de petróleo': 'Oil industry', 'Mineração': 'Ore industry', 'Indústria pesqueira': 'Fishing industry',
     'Indústria': 'Industry', 'Barragem (estrutura)': 'Dam (structure)', 'Barragem': 'Dam', 'Parque': 'Park', 'Edifício': 'Building',
     'Zona de minério': 'Ore area', 'Zona de petróleo': 'Oil area', 'Parque / área': 'Park / area', 'Campus': 'Campus',
   },

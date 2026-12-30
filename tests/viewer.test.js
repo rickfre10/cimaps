@@ -150,3 +150,23 @@ test('rio acima do nível do mar é água; terra seca abaixo dele, não', () => 
   assert.ok(CSL.alturaSobreAgua(h, 5, 190, w)[10] > 0);
   assert.ok(CSL.alturaSobreAgua(h, 5, 190, null)[10] < 0);
 });
+
+test('todo prédio aparece, menos peças do jogo e pedras', () => {
+  const c = (srv, name, ai, m = {}) => CSL.classificarBuilding({ srv, subsrv: 'None', name, ai, ...m });
+  const v = (...a) => [...c(...a).slice(0, 2)];
+  assert.deepEqual(v('Beautification', '10thAnniversary Park', 'ParkAI'), ['park', null]);
+  assert.deepEqual(v('Beautification', 'Decoration Concrete Parking Lot 02'), ['park', null]);
+  assert.deepEqual(v('Beautification', '123456.Rock Garden_Data', 'ParkAI'), ['park', null]);
+  assert.deepEqual(v('Beautification', 'Abandoned Lighthouse 01', 'DecorationBuildingAI'), ['park', null]);
+  assert.deepEqual(v('Fishing', 'Fish Market', 'MarketAI'), ['in', null]);
+  assert.deepEqual(v('Hotel', 'Ocean Resort', 'HotelAI'), ['svc', 'mon']);
+  assert.deepEqual(v('Race', 'Race Stand', 'RaceStandAI'), ['svc', 'mon']);
+  assert.deepEqual(v('Disaster', 'Radio Mast Short', 'RadioMastAI'), ['svc', 'svc']);
+  assert.deepEqual(v('Road', 'Snowdump', 'SnowDumpAI'), ['svc', 'svc']);
+  assert.deepEqual(v('TipoDeUmaDlcFutura', 'Prédio novo', 'NovaAI'), ['svc', 'svc']);
+  for (const n of ['Caterpillar Museum', '1234567.Caterpillar_Data', '1234567.Pillars College_Data']) for (const ai of ['', 'MonumentAI']) assert.deepEqual(v('Monument', n, ai), ['svc', 'mon'], n);
+  assert.equal(c('Disaster', 'Disaster Response Unit Backyard', 'DummyBuildingAI', { prntb: '7' })[4], true);
+  for (const a of [['Road', 'RoundaboutL', 'IntersectionAI'], ['Road', 'RoundaboutL', '', { icls: 'Highway' }], ['Road', 'HighwayBridgePillar', 'BuildingAI'], ['Road', 'HighwayBridgePillar'], ['PublicTransport', '1234567.Concrete Pillar 2_Data'], ['Beautification', 'Wooden Footbridge Pillar 12'],
+    ['Disaster', 'Radio Mast Tall - Wire Anchor', 'BuildingAI'], ['Beautification', 'Boulder 01', 'DecorationBuildingAI'], ['Beautification', 'Cave 01'],
+    ['Beautification', 'Wildlife Spawn Point', 'WildlifeSpawnPointAI']]) assert.equal(c(...a)[0], null, a.join(' '));
+});

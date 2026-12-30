@@ -261,7 +261,7 @@ I18N.add('es', {
     'Escritório de Opressão': 'Oficina de Opresión', 'Ginásio esportivo': 'Pabellón deportivo y gimnasio', 'Casa de repouso': 'Residencia de mayores',
     'Fonte decorativa': 'Fuente decorativa', 'Biblioteca': 'Biblioteca', 'Armazém com ramal ferroviário': 'Almacén con conexión ferroviaria',
     'Residencial': 'Residencial', 'Comercial': 'Comercial', 'Industrial': 'Industrial', 'Escritórios': 'Oficinas',
-    'baixa densidade': 'baja densidad', 'alta densidade': 'alta densidad', 'Indústria de petróleo': 'Industria petrolera', 'Mineração': 'Minería',
+    'baixa densidade': 'baja densidad', 'alta densidade': 'alta densidad', 'Indústria de petróleo': 'Industria petrolera', 'Mineração': 'Minería', 'Indústria pesqueira': 'Industria pesquera',
     'Indústria': 'Industria', 'Barragem (estrutura)': 'Presa (estructura)', 'Barragem': 'Presa', 'Parque': 'Parque', 'Edifício': 'Edificio',
     'Zona de minério': 'Zona minera', 'Zona de petróleo': 'Zona petrolera', 'Parque / área': 'Parque / zona', 'Campus': 'Campus',
   },
