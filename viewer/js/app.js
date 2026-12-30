@@ -7,6 +7,7 @@
   const ICON_CAT = { edu: 'graduation-cap', hea: 'cross', fire: 'flame', pol: 'shield', gar: 'trash-2', fun: 'flower-2', wat: 'droplet', ene: 'zap', trn: 'bus', mon: 'landmark', svc: 'building-2' };
   const ICON_MODO = { metro: 'train-front', train: 'train-front', monorail: 'train-front', tram: 'tram-front', bus: 'bus', trolleybus: 'bus', tours: 'bus', taxi: 'car-taxi-front',
     ship: 'ship', ferry: 'ship', plane: 'plane', blimp: 'plane', helicopter: 'helicopter', cablecar: 'cable-car', post: 'mail' };
+  const iconeTipo = l => ICON_MODO[String(l.tipo).toLowerCase()] || 'train-front';
   const iconePoi = p => ICON_MODO[p[6]] || ICON_CAT[p[0]] || 'building-2';   // p[6] = modo de transporte (metrô, trem...)
   const nomeModo = m => { const s = tx('mode.' + m); return s[0].toUpperCase() + s.slice(1); };
   const PRIO = ['hea', 'edu', 'pol', 'fire', 'trn', 'mon', 'fun', 'wat', 'gar', 'svc', 'ene'];
@@ -735,9 +736,11 @@
     const cx = poi ? poi[2] : b.c[0], cy = poi ? poi[3] : b.c[1], chave = poi ? poi[0] : b[0], c = D.cats[chave];
     const modo = poi ? poi[6] : b[9], lab = modo ? nomeModo(modo) : lbl(b ? D.labels[b[1]] : (c ? c[0] : 'Edifício'));
     const proprio = b && b[3] != null ? D.bnames[b[3]] : '';
-    const titulo = proprio || (poi ? lbl(poi[1]) : lab);
-    const sub = poi ? [modo ? '' : poi[5], poi.ord ? poi.ord.trim().slice(1, -1) : ''].filter(Boolean).join(' · ') : (proprio ? lab : '');
     const pref = b && b[4] != null && D.bprefabs ? D.bprefabs[b[4]] : '';
+    // o modo fica na etiqueta e no tipo; aqui vai o nome do prédio (garagem, terminal...). Nome de asset da oficina só em "Modelo no jogo"
+    const nomeBld = b ? lbl(D.labels[b[1]]) : lab, oficina = modo && /^\d{5,}\./.test(pref);
+    const titulo = proprio || (poi ? lbl(poi[1]) : nomeBld);
+    const sub = poi ? [oficina ? '' : lbl(poi[5] || ''), poi.ord ? poi.ord.trim().slice(1, -1) : ''].filter(Boolean).join(' · ') : (proprio && !oficina ? nomeBld : '');
     const sobre = [];
     if (!poi || titulo !== lab) sobre.push(linha(tx('bld.type'), esc(lab)));
     if (pref) sobre.push(linha(tx('bld.prefab'), `<code title="${esc(pref)}">${esc(nomeAsset(pref))}</code>`));
@@ -812,7 +815,7 @@
   const nomePontas = l => nomePar(l, ...Linhas.pontas(l), ' ↔ ');
   const nomeTrecho = (l, j) => nomePar(l, j, (j + 1) % l.paradas.length, ' → ');
   const barraOc = o => o == null ? '—' : `<span class="oc"><i><b style="width:${Math.min(100, o)}%;background:${corOcup(o)}"></b></i>${pct0(o)}</span>`;
-  const iconeLinha = l => `<span class="dot" style="background:${esc(l.cor)}">${ic(l.tipo === 'Bus' ? 'bus' : 'train-front', { size: 13, color: '#fff' })}</span>`;
+  const iconeLinha = l => `<span class="dot" style="background:${esc(l.cor)}">${ic(iconeTipo(l), { size: 13, color: '#fff' })}</span>`;
 
   let ordemTab = { k: 'pax', d: -1 };
   const COLS = [
@@ -944,7 +947,7 @@
     const itens = r.legs.map(l => {
       if (l.tipo === 'walk') return l.m < 30 ? '' : `<li><span class="lg">${ic('footprints', { size: 15, color: '#fff' })}</span><div>${tx('route.walkLeg', { d: fmtM(l.m) })} <span class="mut">· ${fmtT(l.t)}</span></div></li>`;
       const ln = D.linhas[l.linha];
-      return `<li><span class="lg" style="background:${ln.cor}">${ic(ln.tipo === 'Train' || ln.tipo === 'Tram' ? 'train-front' : 'bus', { size: 15, color: '#fff' })}</span><div><b>${esc(ln.nome)}</b> · ${tx(l.paradas > 1 ? 'route.stopsN' : 'route.stops1', { n: l.paradas })} <span class="mut">· ${fmtT(l.t)} + ${tx('route.wait', { t: fmtT(l.espera) })}</span>
+      return `<li><span class="lg" style="background:${ln.cor}">${ic(iconeTipo(ln), { size: 15, color: '#fff' })}</span><div><b>${esc(ln.nome)}</b> · ${tx(l.paradas > 1 ? 'route.stopsN' : 'route.stops1', { n: l.paradas })} <span class="mut">· ${fmtT(l.t)} + ${tx('route.wait', { t: fmtT(l.espera) })}</span>
         <small>${tx('route.board', { name: esc(nomeParada(l.de)) })}<br>${tx('route.alight', { name: esc(nomeParada(l.para)) })}</small></div></li>`;
     }).join('');
     out.innerHTML = `<div class="big">${fmtT(r.segundos)} <span>· ${fmtM(r.metros)}</span></div><ol class="legs">${itens}</ol>`;
@@ -1012,7 +1015,7 @@
     D.pois.forEach(p => { const n = cnt[p[1]] = (cnt[p[1]] || 0) + 1; p.ord = tot[p[1]] > 1 ? ' ' + tx('search.of', { i: n, n: tot[p[1]] }) : ''; });
     D.pois.forEach(p => idx.push({ xy: [p[2], p[3]], kw: (SYN[p[0]] || '') + ' ' + lbl(D.cats[p[0]][0]) + ' ' + p[1], t: lbl(p[1]) + p.ord, sub: (p[6] ? nomeModo(p[6]) : lbl(D.cats[p[0]][0])) + (p[5] ? ' · ' + p[5] : ''), col: D.cats[p[0]][1], g: iconePoi(p), go: () => { setView(p[2], p[3], Math.max(view.s, .5)); selectPOI(p); } }));
     D.areas.forEach(a => idx.push({ xy: [a[2], a[3]], t: a[1], sub: a[0] === 'dist' ? tx('search.district') : lbl(a[4]), col: a[0] === 'dist' ? '#5f6368' : '#188038', g: a[0] === 'dist' ? 'map-pinned' : 'trees', go: () => { setView(a[2], a[3], Math.max(view.s, .12)); selectArea(a); } }));
-    D.linhas.forEach((l, i) => idx.push({ xy: l.paradas[0], t: l.nome, sub: (l.tipo === 'Bus' ? tx('search.busLine') : l.tipo === 'Tram' ? tx('search.tramLine') : l.tipo === 'Train' ? tx('search.trainLine') : nomeLinha(l)) + ' · ' + tx('search.stops', { n: l.paradas.length }), col: l.cor, g: ICON_MODO[String(l.tipo).toLowerCase()] || 'train-front', go: () => { if (l.info) abrirLinha(i); else { lineOn[i] = true; layers.linhas = true; syncPanel(); fitPoints(l.paradas); } } }));
+    D.linhas.forEach((l, i) => idx.push({ xy: l.paradas[0], t: l.nome, sub: (l.tipo === 'Bus' ? tx('search.busLine') : l.tipo === 'Tram' ? tx('search.tramLine') : l.tipo === 'Train' ? tx('search.trainLine') : nomeLinha(l)) + ' · ' + tx('search.stops', { n: l.paradas.length }), col: l.cor, g: iconeTipo(l), go: () => { if (l.info) abrirLinha(i); else { lineOn[i] = true; layers.linhas = true; syncPanel(); fitPoints(l.paradas); } } }));
     // ruas: uma entrada por nome (a via mais longa)
     const rep = new Map(); labelRoads.forEach(r => { const o = rep.get(r[4]); if (!o || r.len > o.len) rep.set(r[4], r); });
     D.estradas.forEach(r => { if (r[4] >= 0 && !rep.has(r[4])) rep.set(r[4], r); });
@@ -1309,7 +1312,7 @@
       feat({ type: 'LineString', coordinates: linhaC(p) }, { layer: 'transit_line', name: l.nome, type: tipo, color: l.cor });
       l.paradas.forEach((q, j) => { const v = q.vis || q; feat({ type: 'Point', coordinates: ll(v[0], v[1]) }, { layer: 'transit_stop', line: l.nome, type: tipo, index: j + 1, color: l.cor }); });
     });
-    for (const p of D.pois) feat({ type: 'Point', coordinates: ll(p[2], p[3]) }, limpo({ layer: 'poi', category: lbl(D.cats[p[0]][0]), name: lbl(p[1]), sub: p[5] || null, altitude_m: p[4] }));
+    for (const p of D.pois) feat({ type: 'Point', coordinates: ll(p[2], p[3]) }, limpo({ layer: 'poi', category: lbl(D.cats[p[0]][0]), mode: p[6] || null, name: lbl(p[1]), sub: p[5] || null, altitude_m: p[4] }));
     // bairros e parques: anéis externos (anti-horário) com os buracos que caem dentro deles
     const areasG = (G, nomes, layer) => { if (!G) return;
       for (const [k, rs] of G.rings) {
