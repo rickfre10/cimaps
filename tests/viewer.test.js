@@ -107,6 +107,22 @@ test('teleférico e canal têm tipo próprio; a ligação reta do teleférico fi
   assert.equal(CSL.classificarSeg('Airplane Runway', 'Airplane Taxiway')[0], 'pista');
 });
 
+test('cada prédio de transporte leva o seu modo, com nome e ícone', () => {
+  const m = (sub, name, icls) => CSL.modoTransporte({ srv: 'PublicTransport', subsrv: 'PublicTransport' + sub, name, icls });
+  const casos = [['metro', 'Metro'], ['train', 'Train'], ['tram', 'Tram'], ['monorail', 'Monorail'], ['bus', 'Bus'], ['trolleybus', 'Trolleybus'], ['taxi', 'Taxi'],
+    ['ship', 'Ship', 'Harbor'], ['ferry', 'Ship', 'Ferry Depot'], ['ferry', 'Ship', 'Asset', 'Ferry Facility'], ['plane', 'Plane', 'Airport'], ['blimp', 'Plane', 'Blimp Depot'],
+    ['helicopter', 'Plane', 'Helicopter Stop'], ['plane', 'Concourse'], ['cablecar', 'CableCar'], ['tours', 'Tours'], ['post', 'Post'], ['bus', 'Bus', 'FerryBusHub']];
+  const app = ler('js/app.js'), icones = vm.runInNewContext('(' + /const ICON_MODO = (\{[^}]+\})/.exec(app)[1] + ')');
+  const cx = {}; cx.window = cx; vm.runInNewContext(ler('js/vendor/icons.js'), cx);
+  for (const [modo, ...a] of casos) {
+    assert.equal(m(...a), modo, a.join(' '));
+    assert.ok(cx.Icons.has(icones[modo]), `ícone de ${modo}`);
+    for (const l of idiomas) assert.ok(cat[l]['mode.' + modo], `${l}: ${modo}`);
+  }
+  assert.equal(m('None'), null);
+  assert.equal(CSL.modoTransporte({ srv: 'Education', subsrv: 'None' }), null);
+});
+
 test('nível do mar 0 é respeitado, e a água simulada é lida em metros', () => {
   const ler3 = m => CSL.fonteDoModern({ map: { terrain: { size: 3, u16le: bin16(Array(9).fill(6400)) }, nets: [], ...m } });
   assert.equal(ler3({ seaLevel: 0 }).sea, 0);

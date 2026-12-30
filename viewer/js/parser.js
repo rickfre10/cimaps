@@ -80,6 +80,18 @@
     return '';
   }
 
+  // cada prédio de transporte aparece com o nome e o ícone do seu modo, não como "Transporte"
+  const MODOS = { Metro: 'metro', Train: 'train', Tram: 'tram', Monorail: 'monorail', Bus: 'bus', Trolleybus: 'trolleybus', Taxi: 'taxi',
+    Ship: 'ship', Plane: 'plane', Concourse: 'plane', CableCar: 'cablecar', Tours: 'tours', Post: 'post' };
+  function modoTransporte(b) {
+    if (b.srv !== 'PublicTransport') return null;
+    const modo = MODOS[(b.subsrv || '').replace('PublicTransport', '')] || null, nome = (b.icls || '') + ' ' + (b.name || '');
+    // o jogo põe a balsa junto com o navio, e o dirigível e o helicóptero junto com o avião: só o nome separa
+    if (modo === 'ship' && /ferry/i.test(nome)) return 'ferry';
+    if (modo === 'plane') return /blimp/i.test(nome) ? 'blimp' : /helicopter/i.test(nome) ? 'helicopter' : modo;
+    return modo;
+  }
+
   function classificarBuilding(b) {
     const srv = b.srv, sub = b.subsrv || '', icls = b.icls || '', name = b.name || '';   // b = objeto da fonte (XML ou JSON)
     const pt = NOMES_PT[name] || bonito(name);
@@ -523,8 +535,9 @@
       }
       if (b.name) { if (!bpIdx.has(b.name)) { bpIdx.set(b.name, bprefabs.length); bprefabs.push(b.name); } row[4] = bpIdx.get(b.name); }
       row[5] = lig(b.id); row[6] = lig(b.prntb); row[7] = lig(b.subb);
+      const modo = modoTransporte(b); if (modo) row[9] = modo;   // [8] = moradores etc., preenchido em mesclarModern
       blds.push(row);
-      if (poi && !semPino) pois.push([poi, b.proprio || nome0, Math.round(cx * 10) / 10, Math.round(cy * 10) / 10, yel, b.proprio ? nome0 : '']);
+      if (poi && !semPino) pois.push([poi, b.proprio || nome0, Math.round(cx * 10) / 10, Math.round(cy * 10) / 10, yel, b.proprio ? nome0 : '', modo]);
     }
 
     await P(0.7, tx('parse.districts'));
@@ -707,5 +720,5 @@
     return out;
   }
 
-  g.CSL = { classificarBuilding, classificarSeg, alturaSobreAgua, semCanais, fonteDoModern, converter, converterModern, lerTexto, CATS_POI, limparEspigoes, mesclarModern, lerModern, abrirZip };
+  g.CSL = { classificarBuilding, modoTransporte, classificarSeg, alturaSobreAgua, semCanais, fonteDoModern, converter, converterModern, lerTexto, CATS_POI, limparEspigoes, mesclarModern, lerModern, abrirZip };
 })(window);
