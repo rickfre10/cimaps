@@ -26,6 +26,9 @@ namespace ModernCSL
             j.Key("terrain");
             try { Terrain(j); } catch (Exception e) { j.Val((string)null); errors.Add("map.terrain: " + e); }
 
+            j.Key("water");
+            try { Water(j); } catch (Exception e) { j.Val((string)null); errors.Add("map.water: " + e); }
+
             j.Key("forest");
             try { Forest(j); } catch (Exception e) { j.Val((string)null); errors.Add("map.forest: " + e); }
 
@@ -63,6 +66,27 @@ namespace ModernCSL
             }
             j.Obj().Prop("size", n).Prop("scale", 64).Prop("src", "RawHeights2").Prop("difRawHeights", dif)
              .Prop("u16le", Convert.ToBase64String(b)).EndObj();
+        }
+
+        // Água simulada: profundidade em cada ponto da grade do relevo (metros = valor / 64). Rios, lagos e canais
+        // podem ficar acima do nível do mar, que em alguns mapas é 0: só o relevo não basta para desenhá-los.
+        private static void Water(Json j)
+        {
+            WaterSimulation ws = TerrainManager.instance.WaterSimulation;
+            byte[] b;
+            WaterSimulation.Cell[] cells = ws.BeginRead();
+            try
+            {
+                b = new byte[cells.Length * 2];
+                for (int i = 0; i < cells.Length; i++)
+                {
+                    ushort h = cells[i].m_height;
+                    b[2 * i] = (byte)(h & 0xFF); b[2 * i + 1] = (byte)(h >> 8);
+                }
+            }
+            finally { ws.EndRead(); }   // sempre solta: a simulação da água espera por isto
+            int n = (int)Math.Round(Math.Sqrt(b.Length / 2));
+            j.Obj().Prop("size", n).Prop("scale", 64).Prop("u16le", Convert.ToBase64String(b)).EndObj();
         }
 
         // Matas: grade de recursos naturais 512 x 512 (0-255), base64.

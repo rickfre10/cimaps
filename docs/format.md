@@ -29,8 +29,10 @@ the same content as plain `.moderncsl.json`. The current version is **3**.
 
 ## `map`
 
-- `seaLevel`
+- `seaLevel`, in meters. It is 0 on maps without sea
 - `terrain{size: 1081, scale: 64, u16le}`: heights as little-endian 16-bit integers in base64. Meters = value / 64.
+- `water{size: 1081, scale: 64, u16le}`: depth of the simulated water at each terrain point, in the same encoding. Rivers, lakes
+  and canals can be above sea level. Older files don't have it.
 - `forest{size: 512, u8}`: tree density from 0 to 255, in base64.
 - `nets[]`: `id, sn, en, icls, prefab, w, name?, pts[x,y,z,…]`. `sn` and `en` are the start and end nodes, and `w` is the width.
   A straight segment has 2 points and a curve has 5, from `sn` to `en`. `name` is present only for streets renamed in the game.

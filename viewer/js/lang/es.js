@@ -73,7 +73,7 @@ I18N.add('es', {
   'panel.layers': 'Capas', 'panel.lines': 'Líneas de transporte', 'panel.pois': 'Puntos de interés', 'panel.data': 'Datos',
   'panel.names': 'Ver los nombres de calles y edificios del archivo', 'panel.od': 'Origen y destino de los viajes',
   'panel.addData': 'Añadir datos del juego (.json de Cimaps)',
-  'layer.buildings': 'Edificios', 'layer.roads': 'Calles y autopistas', 'layer.streetNames': 'Nombres de las calles', 'layer.rail': 'Ferrocarril y monorraíl',
+  'layer.buildings': 'Edificios', 'layer.roads': 'Calles y autopistas', 'layer.streetNames': 'Nombres de las calles', 'layer.rail': 'Ferrocarril, metro, monorraíl y teleférico',
   'layer.lines': 'Líneas de transporte', 'layer.pois': 'Puntos de interés', 'layer.poiNames': 'Nombres de los puntos', 'layer.areaNames': 'Nombres de distritos/zonas',
   'layer.power': 'Red eléctrica y centrales', 'layer.districts': 'Límites de los distritos', 'layer.load': 'Ocupación de las líneas (por tramo)',
   'layer.traffic': 'Tráfico medio (vías)', 'layer.lights': 'Semáforos', 'layer.desire': 'Origen y destino (entre distritos)',
@@ -81,7 +81,7 @@ I18N.add('es', {
 
   // tipos de vía
   'road.hwy': 'Autopista', 'road.large': 'Avenida (vía grande)', 'road.medium': 'Vía mediana', 'road.small': 'Calle', 'road.gravel': 'Camino de grava',
-  'road.ped': 'Camino peatonal', 'road.calc': 'Calle peatonal (peatones y servicios)', 'road.busv': 'Vía exclusiva para autobuses', 'road.quay': 'Muelle / canal',
+  'road.ped': 'Camino peatonal', 'road.calc': 'Calle peatonal (peatones y servicios)', 'road.busv': 'Vía exclusiva para autobuses', 'road.quay': 'Muelle / canal', 'road.canal': 'Canal', 'road.pista': 'Pista de aeropuerto',
   'road.generic': 'Vía', 'road.unnamed': 'Vía sin nombre', 'road.noName': '(sin nombre)',
   'road.width': 'Anchura: {n} m', 'road.oneWay': 'Sentido único', 'road.twoWay': 'Doble sentido', 'road.noCars': 'Sin carriles para coches',
   'road.lanes1': '{n} carril para coches', 'road.lanesN': '{n} carriles para coches',
@@ -247,6 +247,6 @@ I18N.add('es', {
     'Residencial': 'Residencial', 'Comercial': 'Comercial', 'Industrial': 'Industrial', 'Escritórios': 'Oficinas',
     'baixa densidade': 'baja densidad', 'alta densidade': 'alta densidad', 'Indústria de petróleo': 'Industria petrolera', 'Mineração': 'Minería',
     'Indústria': 'Industria', 'Barragem (estrutura)': 'Presa (estructura)', 'Barragem': 'Presa', 'Parque': 'Parque', 'Edifício': 'Edificio',
-    'Zona de minério': 'Zona minera', 'Zona de petróleo': 'Zona petrolera', 'Parque / área': 'Parque / zona',
+    'Zona de minério': 'Zona minera', 'Zona de petróleo': 'Zona petrolera', 'Parque / área': 'Parque / zona', 'Campus': 'Campus',
   },
 });

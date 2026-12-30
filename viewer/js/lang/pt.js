@@ -73,7 +73,7 @@ I18N.add('pt', {
   'panel.layers': 'Camadas', 'panel.lines': 'Linhas de transporte', 'panel.pois': 'Pontos de interesse', 'panel.data': 'Dados',
   'panel.names': 'Ver nomes de ruas e edifícios no arquivo', 'panel.od': 'Origem e destino das viagens',
   'panel.addData': 'Adicionar dados do jogo (.json do Cimaps)',
-  'layer.buildings': 'Edifícios', 'layer.roads': 'Ruas e rodovias', 'layer.streetNames': 'Nomes das ruas', 'layer.rail': 'Ferrovia e monotrilho',
+  'layer.buildings': 'Edifícios', 'layer.roads': 'Ruas e rodovias', 'layer.streetNames': 'Nomes das ruas', 'layer.rail': 'Ferrovia, metrô, monotrilho e teleférico',
   'layer.lines': 'Linhas de transporte', 'layer.pois': 'Pontos de interesse', 'layer.poiNames': 'Nomes dos pontos', 'layer.areaNames': 'Nomes de bairros/áreas',
   'layer.power': 'Rede elétrica e usinas', 'layer.districts': 'Limites dos bairros', 'layer.load': 'Lotação das linhas (por trecho)',
   'layer.traffic': 'Trânsito médio (vias)', 'layer.lights': 'Semáforos', 'layer.desire': 'Origem e destino (entre bairros)',
@@ -81,7 +81,7 @@ I18N.add('pt', {
 
   // tipos de via
   'road.hwy': 'Rodovia', 'road.large': 'Avenida (via grande)', 'road.medium': 'Via média', 'road.small': 'Rua', 'road.gravel': 'Estrada de terra',
-  'road.ped': 'Passagem de pedestres', 'road.calc': 'Calçadão (pedestres e serviços)', 'road.busv': 'Via exclusiva de ônibus', 'road.quay': 'Cais / canal',
+  'road.ped': 'Passagem de pedestres', 'road.calc': 'Calçadão (pedestres e serviços)', 'road.busv': 'Via exclusiva de ônibus', 'road.quay': 'Cais / canal', 'road.canal': 'Canal', 'road.pista': 'Pista de aeroporto',
   'road.generic': 'Via', 'road.unnamed': 'Via sem nome', 'road.noName': '(sem nome)',
   'road.width': 'Largura: {n} m', 'road.oneWay': 'Mão única', 'road.twoWay': 'Mão dupla', 'road.noCars': 'Sem faixas de carro',
   'road.lanes1': '{n} faixa de carro', 'road.lanesN': '{n} faixas de carro',

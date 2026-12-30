@@ -61,3 +61,53 @@ test('exports: nome do arquivo e ordem do mais novo para o mais antigo', () => {
   const f = ['A_20250101_000000.moderncsl.json', 'B_20261229_100000.moderncsl.json.gz', 'A_20261229_090000.moderncsl.json.gz'].map(file => ({ file }));
   assert.deepEqual(ordenar(f).map(a => a.file[0] + a.file.slice(2, 6)), ['B2026', 'A2026', 'A2025']);
 });
+
+// parser.js só precisa do navegador para desenhar; a leitura do arquivo roda aqui
+const CSL = (() => { const w = {}; vm.runInNewContext(ler('js/parser.js'), { window: w, atob, Uint8Array, Float32Array, DataView }); return w.CSL; })();
+const bin16 = v => Buffer.from(new Uint16Array(v).buffer).toString('base64');
+
+test('DLC Campus: prédios aparecem; partes e decoração não ganham pino', () => {
+  const c = (srv, name, prntb = '') => CSL.classificarBuilding({ srv, name, prntb });
+  assert.deepEqual([...c('PlayerEducation', 'School of Law 01')].slice(0, 2), ['svc', 'edu']);
+  assert.equal(c('PlayerEducation', 'School of Law 01')[4], false);
+  assert.equal(c('PlayerEducation', 'School of Law 01 A', '21786')[4], true);
+  assert.equal(c('PlayerEducation', 'University Fountain 01')[4], true);
+  assert.equal(c('VarsitySports', 'Aquatics Center 01')[1], 'mon');
+});
+
+test('teleférico e canal têm tipo próprio; a ligação reta do teleférico fica fora', () => {
+  assert.equal(CSL.classificarSeg('CableCar Path', 'CableCar Path')[0], 'cable');
+  assert.equal(CSL.classificarSeg('CableCar Line', 'CableCar Line')[0], null);
+  assert.equal(CSL.classificarSeg('Landscaping Canal', 'Canal2')[0], 'canal');
+  assert.equal(CSL.classificarSeg('Metro Track', 'Metro Track Elevated 01')[0], 'metro');
+  assert.equal(CSL.classificarSeg('Metro Track Tunnel', 'Metro Track')[0], null);
+  assert.equal(CSL.classificarSeg('Airplane Runway', 'Airplane Taxiway')[0], 'pista');
+});
+
+test('nível do mar 0 é respeitado, e a água simulada é lida em metros', () => {
+  const ler3 = m => CSL.fonteDoModern({ map: { terrain: { size: 3, u16le: bin16(Array(9).fill(6400)) }, nets: [], ...m } });
+  assert.equal(ler3({ seaLevel: 0 }).sea, 0);
+  assert.equal(ler3({}).sea, 190);
+  assert.equal(ler3({ seaLevel: 0 }).agua, null);
+  assert.equal(ler3({ seaLevel: 0, water: { size: 3, scale: 64, u16le: bin16([0, 0, 0, 0, 320, 0, 0, 0, 0]) } }).agua[4], 5);
+});
+
+test('a água do canal sai da grade, a do rio e a de fora do canal ficam', () => {
+  const N = 1081, a = new Float32Array(N * N), at = (x, y) => (540 + y) * N + 540 + x;
+  for (let y = -30; y <= 30; y++) for (let x = -10; x < 0; x++) a[at(x, y)] = 9;    // rio
+  for (let y = -1; y <= 1; y++) for (let x = 0; x <= 30; x++) a[at(x, y)] = 9;      // canal
+  const b = CSL.semCanais(a, N, [['canal', 48, 0, [-16, 0, 480, 0]]]);
+  assert.equal(b[at(15, 0)], 0); assert.equal(b[at(15, 1)], 0);
+  assert.equal(b[at(-1, 0)], 9); assert.equal(b[at(-5, 20)], 9);
+  assert.equal(CSL.semCanais(a, N, []), a);
+});
+
+test('rio acima do nível do mar é água; terra seca abaixo dele, não', () => {
+  const H = new Float32Array([50, 50, 40, 50, 50]), linha = a => { const h = new Float32Array(25), w = new Float32Array(25);
+    for (let i = 0; i < 25; i++) { h[i] = H[i % 5]; w[i] = a[i % 5]; } return [h, w]; };
+  const [h, w] = linha([0, 0, 5, 0, 0]);
+  const e = CSL.alturaSobreAgua(h, 5, 0, w);
+  assert.ok(e[12] < 0 && e[11] > 0 && e[10] > 0);
+  assert.ok(CSL.alturaSobreAgua(h, 5, 190, w)[10] > 0);
+  assert.ok(CSL.alturaSobreAgua(h, 5, 190, null)[10] < 0);
+});

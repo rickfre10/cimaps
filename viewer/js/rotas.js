@@ -8,7 +8,7 @@
   // km/h por tipo de via (estimativa); ausente = não trafega nesse modo
   const VEL = {
     car: { hwy: 90, large: 50, medium: 40, small: 30, gravel: 25 },
-    walk: { ped: 5, calc: 5, inv: 5, small: 5, medium: 5, large: 5, gravel: 5, quay: 5, link: 5 },
+    walk: { ped: 5, calc: 5, inv: 5, small: 5, medium: 5, large: 5, gravel: 5, quay: 5, canal: 5, link: 5 },
   };
 
   class Heap {

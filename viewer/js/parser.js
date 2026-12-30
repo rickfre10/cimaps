@@ -61,8 +61,12 @@
     else if (['Pedestrian Path', 'Pedestrian Way', 'Pedestrian Bridge'].includes(icls)) k = 'ped';
     else if (icls === 'Train Track' || icls === 'Train Track Tunnel') k = 'train';
     else if (icls === 'Monorail Track') k = 'mono';
+    else if (icls === 'Metro Track') k = 'metro';   // só superfície e elevado: os túneis ('Metro Track Tunnel') ficam fora
+    else if (icls === 'Airplane Runway') k = 'pista';   // pistas de pouso e de táxi
+    else if (icls === 'CableCar Path') k = 'cable';   // 'CableCar Line' é a ligação reta entre as estações: não desenhar
     else if (icls === 'Electricity Wire') k = 'power';
-    else if (['Landscaping Quay', 'Landscaping Canal', 'Ship Dock'].includes(icls)) k = 'quay';
+    else if (icls === 'Landscaping Canal') k = 'canal';
+    else if (['Landscaping Quay', 'Ship Dock'].includes(icls)) k = 'quay';
     else return [null, 0];
     return [k, (t ? 1 : 0) | (e ? 2 : 0)];
   }
@@ -94,8 +98,11 @@
     }
     if (name === 'Dam Node Building') return ['ene', null, 'Barragem (estrutura)', 'Barragem'];
     if (name === 'Cemetery' || name === 'Crematory') return ['svc', 'fun', pt, pt];
+    // DLC Campus: as partes de um prédio (alas, arquibancadas) e a decoração aparecem no mapa, mas sem pino ([4])
+    if (srv === 'PlayerEducation' || srv === 'VarsitySports')
+      return ['svc', srv === 'VarsitySports' ? 'mon' : 'edu', pt, pt, !!b.prntb && b.prntb !== '0' || /Statue|Fountain/.test(name)];
     const poi = { Education: 'edu', HealthCare: 'hea', FireDepartment: 'fire', PoliceDepartment: 'pol',
-      Garbage: 'gar', Water: 'wat', Electricity: 'ene', PublicTransport: 'trn', Monument: 'mon' }[srv];
+      Garbage: 'gar', Water: 'wat', Electricity: 'ene', PublicTransport: 'trn', Monument: 'mon', Museums: 'mon' }[srv];
     if (poi) return ['svc', poi, pt, pt];
     if (srv === 'Beautification' && sub === 'BeautificationParks') return ['park', null, 'Parque', pt];
     return [null, null, '', pt];
@@ -135,12 +142,53 @@
       w[4 * i] = -.5 * u3 + u2 - .5 * u; w[4 * i + 1] = 1.5 * u3 - 2.5 * u2 + 1; w[4 * i + 2] = -1.5 * u3 + 2 * u2 + .5 * u; w[4 * i + 3] = .5 * u3 - .5 * u2; }
     return { i0, w };
   }
-  // percorre a imagem linha a linha (sem guardar a grade grande): px(o, h, sombra, mata, curva) pinta o pixel
+  // Altura de cada ponto em relação à água mais próxima, em metros: negativa = profundidade.
+  // `agua` (profundidades da simulação do jogo) dá rios e lagos em qualquer altitude; sem ela, vale o nível do mar.
+  const MOLHADO = .3;   // menos que isto é só umidade
+  function alturaSobreAgua(H, N, sea, agua) {
+    const E = new Float32Array(N * N);
+    if (!agua || !agua.some(p => p > MOLHADO)) { for (let i = 0; i < E.length; i++) E[i] = H[i] - sea; return E; }
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+      const i = r * N + c;
+      if (agua[i] > MOLHADO) { E[i] = Math.min(-.7, MOLHADO - agua[i]); continue; }
+      // margem: desnível até a água vizinha, para a costa cair no lugar certo entre dois pontos da grade
+      let sup = -Infinity;
+      for (let rr = Math.max(0, r - 1); rr <= Math.min(N - 1, r + 1); rr++) for (let cc = Math.max(0, c - 1); cc <= Math.min(N - 1, c + 1); cc++) {
+        const k = rr * N + cc; if (agua[k] > MOLHADO) sup = Math.max(sup, H[k] + agua[k]); }
+      E[i] = sup === -Infinity ? 3 : Math.max(.7, H[i] - sup);
+    }
+    return E;
+  }
+  // O canal é desenhado como via, com margens lisas. A água dele sai da grade (16 m), senão vira uma escadinha em volta.
+  // Rio e lago ficam: são largos o bastante para conter um quadrado de água maior que a largura do canal.
+  function semCanais(agua, N, vias) {
+    const canais = vias.filter(v => v[0] === 'canal'); if (!agua || !canais.length) return agua;
+    const cel = 17280 / (N - 1), out = agua.slice(), g = v => (v / 17280 + .5) * (N - 1), lim = v => Math.min(N - 1, Math.max(0, v));
+    const largo = (r, c, k) => {   // algum quadrado k x k todo molhado contém o ponto?
+      for (let r0 = Math.max(0, r - k + 1); r0 <= Math.min(r, N - k); r0++) prox: for (let c0 = Math.max(0, c - k + 1); c0 <= Math.min(c, N - k); c0++) {
+        for (let i = 0; i < k; i++) for (let j = 0; j < k; j++) if (!(agua[(r0 + i) * N + c0 + j] > MOLHADO)) continue prox;
+        return true; }
+      return false; };
+    for (const [, larg, , p] of canais) {
+      const k = Math.ceil(larg / cel) + 2, R = (larg / 2 + cel) / cel;
+      for (let i = 0; i + 3 < p.length; i += 2) {
+        const ax = g(p[i]), ay = g(p[i + 1]), dx = g(p[i + 2]) - ax, dy = g(p[i + 3]) - ay, L = dx * dx + dy * dy || 1;
+        for (let r = lim(Math.floor(Math.min(ay, ay + dy) - R)); r <= lim(Math.ceil(Math.max(ay, ay + dy) + R)); r++)
+          for (let c = lim(Math.floor(Math.min(ax, ax + dx) - R)); c <= lim(Math.ceil(Math.max(ax, ax + dx) + R)); c++) {
+            const q = r * N + c; if (!(out[q] > MOLHADO)) continue;
+            const t = Math.min(1, Math.max(0, ((c - ax) * dx + (r - ay) * dy) / L));
+            if (Math.hypot(c - ax - dx * t, r - ay - dy * t) <= R && !largo(r, c, k)) out[q] = 0;
+          }
+      }
+    }
+    return out;
+  }
+  // percorre a imagem linha a linha (sem guardar a grade grande): px(o, h, e, sombra, mata, curva) pinta o pixel
   function rasterizar(SC, G, px) {
-    const { H, N, HS, F, FN } = G;
+    const { H, E, N, HS, F, FN } = G;
     const pH = pesosBic(SC, N), pF = F ? pesosBic(SC, FN) : null;
     const clN = v => v < 0 ? 0 : v > N - 1 ? N - 1 : v, clF = v => v < 0 ? 0 : v > FN - 1 ? FN - 1 : v;
-    const linH = new Float32Array(N), linS = new Float32Array(N), linF = F ? new Float32Array(FN) : null;
+    const linH = new Float32Array(N), linS = new Float32Array(N), linE = new Float32Array(N), linF = F ? new Float32Array(FN) : null;
     const ant = new Float32Array(SC), cur = new Float32Array(SC);
     return canvasFrom(SC, d => {
       for (let r = 0; r < SC; r++) {
@@ -148,6 +196,7 @@
         const k0 = w[4 * r], k1 = w[4 * r + 1], k2 = w[4 * r + 2], k3 = w[4 * r + 3];
         const L0 = clN(rb - 1) * N, L1 = clN(rb) * N, L2 = clN(rb + 1) * N, L3 = clN(rb + 2) * N;
         for (let c = 0; c < N; c++) { linH[c] = H[L0 + c] * k0 + H[L1 + c] * k1 + H[L2 + c] * k2 + H[L3 + c] * k3;
+          linE[c] = E[L0 + c] * k0 + E[L1 + c] * k1 + E[L2 + c] * k2 + E[L3 + c] * k3;
           linS[c] = HS[L0 + c] * k0 + HS[L1 + c] * k1 + HS[L2 + c] * k2 + HS[L3 + c] * k3; }
         if (F) { const fb = pF.i0[r], q0 = pF.w[4 * r], q1 = pF.w[4 * r + 1], q2 = pF.w[4 * r + 2], q3 = pF.w[4 * r + 3];
           const M0 = clF(fb - 1) * FN, M1 = clF(fb) * FN, M2 = clF(fb + 1) * FN, M3 = clF(fb + 2) * FN;
@@ -156,6 +205,7 @@
           const cb = pH.i0[c], a0 = clN(cb - 1), a1 = clN(cb), a2 = clN(cb + 1), a3 = clN(cb + 2), j0 = w[4 * c], j1 = w[4 * c + 1], j2 = w[4 * c + 2], j3 = w[4 * c + 3];
           const h = linH[a0] * j0 + linH[a1] * j1 + linH[a2] * j2 + linH[a3] * j3;
           const sh = linS[a0] * j0 + linS[a1] * j1 + linS[a2] * j2 + linS[a3] * j3;
+          const e = linE[a0] * j0 + linE[a1] * j1 + linE[a2] * j2 + linE[a3] * j3;
           let fo = 0;
           if (F) { const fb = pF.i0[c], q = pF.w; fo = linF[clF(fb - 1)] * q[4 * c] + linF[clF(fb)] * q[4 * c + 1] + linF[clF(fb + 1)] * q[4 * c + 2] + linF[clF(fb + 2)] * q[4 * c + 3]; }
           cur[c] = h;
@@ -163,15 +213,16 @@
           let cv = 0;
           if (r > 0 && c > 0) { const b = Math.floor(h / 10), bl = Math.floor(cur[c - 1] / 10), bu = Math.floor(ant[c] / 10);
             if (b !== bl || b !== bu) { const top = Math.max(b, bl, bu); cv = top % 5 === 0 ? 5 : 1; } }
-          px((dr * SC + c) * 4, d, h, sh, fo, cv);
+          px((dr * SC + c) * 4, d, h, e, sh, fo, cv);
         }
         ant.set(cur);
       }
     });
   }
 
-  async function renderTerreno(raw, N, sea, flo) {
+  async function renderTerreno(raw, N, sea, flo, agua) {
     const H = new Float32Array(N * N); for (let i = 0; i < H.length; i++) H[i] = raw[i] / 64;
+    const E = alturaSobreAgua(H, N, sea, agua);
     // sombreamento multidirecional na grade do jogo (16 m), com exagero vertical para os morros aparecerem
     const cell = 17280 / (N - 1), Z = 3.2, alt = 40 * Math.PI / 180;
     const luzes = [[315, .5], [270, .2], [0, .2], [225, .1]].map(([az, p]) => { const a = az * Math.PI / 180; return [Math.sin(a) * Math.cos(alt), Math.cos(a) * Math.cos(alt), p]; });
@@ -181,7 +232,7 @@
         const gx = (H[r * N + c1] - H[r * N + c0]) * Z / ((c1 - c0) * cell), gy = (H[r1 * N + c] - H[r0 * N + c]) * Z / ((r1 - r0) * cell);
         const nl = Math.sqrt(gx * gx + gy * gy + 1); let v = 0;
         for (const [lx, ly, p] of luzes) v += p * Math.max(0, (-gx * lx - gy * ly + lz) / nl);
-        HS[r * N + c] = v; if (H[r * N + c] > sea) { soma += v; n++; } } }
+        HS[r * N + c] = v; if (E[r * N + c] > 0) { soma += v; n++; } } }
     const media = n ? soma / n : .7;
     let F = null, FN = 0;
     if (flo) { FN = flo.w; const F0 = new Float32Array(flo.data.length); for (let i = 0; i < F0.length; i++) F0[i] = flo.data[i] / 255;
@@ -190,7 +241,7 @@
       for (let r = 0; r < FN; r++) for (let c = 0; c < FN; c++) { let t = 0, p = 0;
         for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) { const rr = r + dr, cc = c + dc; if (rr < 0 || cc < 0 || rr >= FN || cc >= FN) continue; const w = (2 - Math.abs(dr)) * (2 - Math.abs(dc)); t += F0[rr * FN + cc] * w; p += w; }
         F[r * FN + c] = t / p; } }
-    const G = { H, N, HS, F, FN };
+    const G = { H, E, N, HS, F, FN };
     const mataA = fo => smooth(.12, .24, fo) * (.55 + .45 * Math.min(1, fo));   // borda definida; mais denso = mais escuro
 
     const HI = 1200;
@@ -199,9 +250,9 @@
     const aguaLUT = makeLUT([[0, [165, 214, 232]], [12, [126, 190, 222]], [80, [84, 148, 200]], [300, [52, 108, 168]], [700, [34, 78, 140]]], 0, 1200);
     const SC = MAPA_RES;
     // relevo: cores por altitude, sombreamento forte, matas e curvas de nível
-    const cv1 = rasterizar(SC, G, (o, d, h, sh, fo, cv) => {
-      const e = h - sea, k = Math.min(1.35, Math.max(.3, .36 + 1.25 * (sh - media + .5)));
-      const ti = Math.min(HI, Math.max(0, Math.round(e))) * 3;
+    const cv1 = rasterizar(SC, G, (o, d, h, e, sh, fo, cv) => {
+      const k = Math.min(1.35, Math.max(.3, .36 + 1.25 * (sh - media + .5)));
+      const ti = Math.min(HI, Math.max(0, Math.round(h - sea))) * 3;
       let tr = terraLUT[ti], tg = terraLUT[ti + 1], tb = terraLUT[ti + 2];
       if (fo > 0) { const a = mataA(fo) * .7; tr = tr * (1 - a) + 62 * a; tg = tg * (1 - a) + 124 * a; tb = tb * (1 - a) + 70 * a; }
       tr *= k; tg *= k; tb *= k;
@@ -213,8 +264,8 @@
     const th = document.createElement('canvas'); th.width = th.height = 360; th.getContext('2d').drawImage(cv1, 0, 0, 360, 360);
     cv1.width = cv1.height = 1;   // libera a memória antes da segunda imagem
     // claro: fundo neutro, matas definidas, sombreado leve e curvas de 50 m bem discretas
-    const cv2 = rasterizar(SC, G, (o, d, h, sh, fo, cv) => {
-      const e = h - sea, m = smooth(-.6, .6, e);
+    const cv2 = rasterizar(SC, G, (o, d, h, e, sh, fo, cv) => {
+      const m = smooth(-.6, .6, e);
       let R = 241, Gc = 238, B = 229;
       if (fo > 0 && m > 0) { const a = mataA(fo) * .85; R = R * (1 - a) + 188 * a; Gc = Gc * (1 - a) + 221 * a; B = B * (1 - a) + 168 * a; }
       const k = 1 + .22 * (sh - media); R *= k; Gc *= k; B *= k;
@@ -346,7 +397,7 @@
   // Duas origens possíveis, com o mesmo formato de saída:
   //  - .cslmap (XML do mod CSL Map View)
   //  - .moderncsl.json v3+ (seção "map" do mod Cimaps, que dispensa o .cslmap)
-  // fonte = { cidade, gerado, sea, raw(Float32Array N*N, altura*64), N, flo{data,h,w}|null,
+  // fonte = { cidade, gerado, sea, raw(Float32Array N*N, altura*64), N, agua(Float32Array N*N, metros)|undefined, flo{data,h,w}|null,
   //           segs[{id,sn,en,icls,nome,rua,width,pts[[x,y,z]]}], blds[{id,name,srv,subsrv,icls,prntb,subb,proprio,pts}],
   //           dists[[nome,x,z]], parks[[nome,x,z,tipo]], nodes Map(id->[x,z]), trans[{id,nome,tipo,cor,stops[ids],arq}], dg }
   function fonteDoXML(root) {
@@ -399,6 +450,8 @@
     const b64 = s => { const bin = atob(s), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; };
     const N = m.terrain.size, tb = b64(m.terrain.u16le), dv = new DataView(tb.buffer), raw = new Float32Array(N * N);
     for (let i = 0; i < N * N; i++) raw[i] = dv.getUint16(2 * i, true);
+    let agua = null;   // exports antigos não trazem a água simulada
+    if (m.water && m.water.u16le && m.water.size === N) { const ab = b64(m.water.u16le), av = new DataView(ab.buffer); agua = new Float32Array(N * N); for (let i = 0; i < N * N; i++) agua[i] = av.getUint16(2 * i, true) / m.water.scale; }
     let flo = null;
     if (m.forest && m.forest.u8) { const fb = b64(m.forest.u8), n = m.forest.size, data = new Float32Array(n * n); for (let i = 0; i < n * n; i++) data[i] = fb[i]; flo = { data, h: n, w: n }; }
     const tri = a => { const o = []; for (let i = 0; i + 2 < (a || []).length; i += 3) o.push([a[i], a[i + 1], a[i + 2]]); return o; };
@@ -415,19 +468,26 @@
       for (const s of l.stops || []) nodes.set(String(s.node), [s.pos[0], s.pos[2]]);
       trans.push({ id: String(l.id), nome: (l.name || '').trim(), tipo: l.type, cor: l.color || '#1a73e8', stops: (l.stops || []).map(s => String(s.node)), arq: (l.stops || []).length });
     }
-    return { cidade: (j.city || 'Cidade').trim(), gerado: j.generated || '', sea: m.seaLevel || 190, raw, N, flo, segs, blds, dists, parks, nodes, trans,
+    return { cidade: (j.city || 'Cidade').trim(), gerado: j.generated || '', sea: m.seaLevel != null ? m.seaLevel : 190, raw, N, agua, flo, segs, blds, dists, parks, nodes, trans,
       dg: { segAttrs: ['id', 'sn', 'en', 'icls', 'prefab', 'w'], segKids: ['name', 'pts'], bldAttrs: ['id', 'prefab', 'srv', 'sub', 'icls', 'parent', 'subb'], bldKids: ['pts'] } };
   }
 
   // ---------------------------------------------------------------- etapa 2: fonte -> dados do mapa (igual para as duas origens)
+  // há água no meio do trecho? (sem a grade da água não dá para saber)
+  function temAgua(F, pts) {
+    const a = pts[0], b = pts[pts.length - 1], m = pts.length > 2 ? pts[pts.length >> 1] : [(a[0] + b[0]) / 2, 0, (a[2] + b[2]) / 2];
+    const i = v => Math.min(F.N - 1, Math.max(0, Math.round((v / 17280 + .5) * (F.N - 1))));
+    return F.agua[i(m[2]) * F.N + i(m[0])] > MOLHADO;
+  }
   async function montar(F, P) {
     const sea = F.sea;
     await P(0.3, tx('parse.streets'));
     const roads = [], streets = [], streetIdx = new Map(), segsRoute = [];
     const nomesSeg = new Map(), prefabSeg = new Map();
     for (const s of F.segs) {
-      const [k, flags] = classificarSeg(s.icls, s.nome);
+      let [k, flags] = classificarSeg(s.icls, s.nome);
       if (!k || !s.pts.length) continue;
+      if (k === 'canal' && F.agua && !temAgua(F, s.pts)) k = 'quay';   // canal seco
       const pts = [], ptsXY = [];
       for (const [x, , z] of s.pts) { pts.push(f1(x), f1(z)); ptsXY.push([x, z]); }
       // `nome` é o tipo (prefab) da via; o nome da rua de verdade vem em `rua` (CustomName).
@@ -448,7 +508,7 @@
     const lig = v => { v = (v || '').trim(); return v && v !== '0' ? v : null; };
     for (const b of F.blds) {
       if (b.name) nomesBld.set(b.name, (nomesBld.get(b.name) || 0) + 1);
-      const [cat, poi, rot, nome0] = classificarBuilding(b);
+      const [cat, poi, rot, nome0, semPino] = classificarBuilding(b);
       if (!cat || !b.pts.length) continue;
       const pts = []; for (const [x, , z] of b.pts) pts.push(f1(x), f1(z));
       let cx = 0, cy = 0; for (let i = 0; i < pts.length; i += 2) { cx += pts[i]; cy += pts[i + 1]; }
@@ -464,13 +524,14 @@
       if (b.name) { if (!bpIdx.has(b.name)) { bpIdx.set(b.name, bprefabs.length); bprefabs.push(b.name); } row[4] = bpIdx.get(b.name); }
       row[5] = lig(b.id); row[6] = lig(b.prntb); row[7] = lig(b.subb);
       blds.push(row);
-      if (poi) pois.push([poi, b.proprio || nome0, Math.round(cx * 10) / 10, Math.round(cy * 10) / 10, yel, b.proprio ? nome0 : '']);
+      if (poi && !semPino) pois.push([poi, b.proprio || nome0, Math.round(cx * 10) / 10, Math.round(cy * 10) / 10, yel, b.proprio ? nome0 : '']);
     }
 
     await P(0.7, tx('parse.districts'));
     const areas = [];
     for (const [nome, x, z] of F.dists) areas.push(['dist', nome, f1(x), f1(z)]);
-    const tipos = { Ore: 'Zona de minério', Oil: 'Zona de petróleo', Generic: 'Parque / área' };
+    const tipos = { Ore: 'Zona de minério', Oil: 'Zona de petróleo', Generic: 'Parque / área',
+      GenericCampus: 'Campus', TradeSchool: 'Campus', LiberalArts: 'Campus', University: 'Campus' };
     for (const [nome, x, z, t] of F.parks) if (tipos[t]) areas.push(['park', nome, f1(x), f1(z), tipos[t]]);
 
     const nodes = new Map(), rawXY = new Map();
@@ -498,7 +559,7 @@
       cats: CATS_POI, diag };
 
     await P(0.84, tx('parse.terrain'));
-    const [terreno, claro, thumb] = await renderTerreno(F.raw, F.N, sea, F.flo);
+    const [terreno, claro, thumb] = await renderTerreno(F.raw, F.N, sea, F.flo, semCanais(F.agua, F.N, roads));
     const stats = { vias: roads.length, ruasNomeadas: streets.length, edificios: blds.length, pois: pois.length, linhas: linhas.length };
     return { cidade: F.cidade, gerado: F.gerado, stats, dados, terreno, claro, thumb };
   }
@@ -646,5 +707,5 @@
     return out;
   }
 
-  g.CSL = { converter, converterModern, lerTexto, CATS_POI, limparEspigoes, mesclarModern, lerModern, abrirZip };
+  g.CSL = { classificarBuilding, classificarSeg, alturaSobreAgua, semCanais, fonteDoModern, converter, converterModern, lerTexto, CATS_POI, limparEspigoes, mesclarModern, lerModern, abrirZip };
 })(window);

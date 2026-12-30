@@ -26,7 +26,7 @@
   let lineOn = {}, poiOn = {};
   const BCOL = { rl: '#f6d9bd', rh: '#eeb08e', cl: '#a9c8ef', ch: '#7fa9e6', of: '#8e9fe0', in: '#c7b8da', oil: '#b8a79c', ore: '#a9a49a', park: '#b6e29b' };
   const catColor = k => BCOL[k] || (D.cats[k] && D.cats[k][1]) || '#999';
-  const KIND_PT = new Proxy({}, { get: (o, k) => ['hwy', 'large', 'medium', 'small', 'gravel', 'ped', 'calc', 'busv', 'quay'].includes(k) ? tx('road.' + k) : undefined });
+  const KIND_PT = new Proxy({}, { get: (o, k) => ['hwy', 'large', 'medium', 'small', 'gravel', 'ped', 'calc', 'busv', 'quay', 'canal', 'pista'].includes(k) ? tx('road.' + k) : undefined });
 
   /* =============================== telas =============================== */
   function mostrar(tela) {
@@ -424,18 +424,23 @@
     busv: { f: '#7fd1b9', c: '#2f9e83', mn: 1.5, mw: 1.0, smin: 0 },
     calc: { f: '#e7d9c4', c: '#c9b79c', mn: 1.2, mw: .9, smin: .02 },
     quay: { f: '#c9d1d6', c: '#9aa7ae', mn: 1.0, mw: .9, smin: .03 },
+    pista: { f: '#c3c8d0', c: '#a4abb5', mn: 1.0, mw: 1.0, smin: 0 },
+    canal: { f: '#a8d2e2', c: '#9aa7ae', mn: 1.0, mw: .75, smin: 0 },
   };
   function pathOf(list) { ctx.beginPath(); for (const rr of list) { if (!visible(rr.bb, 40)) continue; const p = rr[3]; ctx.moveTo(sx(p[0]), sy(p[1])); for (let i = 2; i < p.length; i += 2) ctx.lineTo(sx(p[i]), sy(p[i + 1])); } }
   function strokeGroup(list, color, wpx, dash) { if (!list.length) return; ctx.strokeStyle = color; ctx.lineWidth = wpx; ctx.setLineDash(dash || []); pathOf(list); ctx.stroke(); ctx.setLineDash([]); }
+  const corVia = kind => kind === 'canal' && base === 'terreno' ? '#86c3e0' : ROAD[kind].f;   // canal da cor da água do fundo
   function drawRoads() {
     const s = view.s; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    const pass = casing => { for (const kind of ['quay', 'gravel', 'ped', 'calc', 'small', 'medium', 'large', 'busv', 'hwy']) { const st = ROAD[kind]; if (s < st.smin) continue;
+    const pass = casing => { for (const kind of ['quay', 'canal', 'pista', 'gravel', 'ped', 'calc', 'small', 'medium', 'large', 'busv', 'hwy']) { const st = ROAD[kind]; if (s < st.smin) continue;
       for (const g of groupList) { if (g.kind !== kind) continue; const wpx = Math.max(st.mn, g.w * s * st.mw);
         if (g.fl & 1) { if (!casing) strokeGroup(g.list, st.c || '#999', Math.max(1.4, wpx * .7), [Math.max(5, wpx * 1.6), Math.max(4, wpx * 1.2)]); continue; }
-        if (casing) { if (st.c) strokeGroup(g.list, g.fl & 2 ? '#8a6d2f' : st.c, wpx + (g.fl & 2 ? 2.4 : Math.min(2.2, .8 + wpx * .12))); }
-        else strokeGroup(g.list, st.f, wpx); } } };
-    pass(true); pass(false);
+        if (casing) { ctx.lineCap = kind === 'canal' ? 'butt' : 'round';   // canal: margem só dos lados, aberto na foz
+          if (st.c) strokeGroup(g.list, g.fl & 2 ? '#8a6d2f' : st.c, wpx + (g.fl & 2 ? 2.4 : Math.min(2.2, .8 + wpx * .12))); }
+        else strokeGroup(g.list, corVia(kind), wpx); } } };
+    pass(true); ctx.lineCap = 'round'; pass(false);
   }
+  const COR_CABO = '#455a64';
   function drawRail() {
     const s = view.s;
     for (const g of groupList) {
@@ -443,6 +448,8 @@
         if (g.fl & 1) { strokeGroup(g.list, '#6d7278', w, [w * 2.2, w * 1.6]); continue; }
         strokeGroup(g.list, '#6d7278', w + 1.4); strokeGroup(g.list, '#ffffff', w * .55, [w * 2.5, w * 2.5]); }
       else if (g.kind === 'mono') strokeGroup(g.list, 'rgba(150,90,200,.95)', Math.max(1.3, g.w * s * .35));
+      else if (g.kind === 'metro') { const w = Math.max(1.6, g.w * s * .5); strokeGroup(g.list, '#3f6fb5', w + 1.2); strokeGroup(g.list, '#ffffff', w * .35); }
+      else if (g.kind === 'cable') { strokeGroup(g.list, COR_CABO, 1.6); if (s > .06) strokeGroup(g.list, COR_CABO, 5, [.1, 16]); }   // cabo com as cabines (pontos)
       else if (g.kind === 'power' && layers.energia) strokeGroup(g.list, '#f9ab00', 1, [4, 4]);
     }
   }
@@ -1180,11 +1187,11 @@
     }
     // vias (mesma lógica de drawRoads)
     if (layers.vias) {
-      const pass = casing => { for (const kind of ['quay', 'gravel', 'ped', 'calc', 'small', 'medium', 'large', 'busv', 'hwy']) { const st = ROAD[kind]; if (s < st.smin) continue;
+      const pass = casing => { for (const kind of ['quay', 'canal', 'pista', 'gravel', 'ped', 'calc', 'small', 'medium', 'large', 'busv', 'hwy']) { const st = ROAD[kind]; if (s < st.smin) continue;
         for (const g of groupList) { if (g.kind !== kind) continue; const wpx = Math.max(st.mn, g.w * s * st.mw), d = grupoD(g.list); if (!d) continue;
           if (g.fl & 1) { if (!casing) linhaSvg(d, st.c || '#999', Math.max(1.4, wpx * .7), dash([Math.max(5, wpx * 1.6), Math.max(4, wpx * 1.2)])); continue; }
-          if (casing) { if (st.c) linhaSvg(d, g.fl & 2 ? '#8a6d2f' : st.c, wpx + (g.fl & 2 ? 2.4 : Math.min(2.2, .8 + wpx * .12))); }
-          else linhaSvg(d, st.f, wpx); } } };
+          if (casing) { if (st.c) linhaSvg(d, g.fl & 2 ? '#8a6d2f' : st.c, wpx + (g.fl & 2 ? 2.4 : Math.min(2.2, .8 + wpx * .12)), kind === 'canal' ? ' stroke-linecap="butt"' : ''); }
+          else linhaSvg(d, corVia(kind), wpx); } } };
       pass(true); pass(false);
       if (layers.transito) for (const r of D.estradas) { const m = r[6]; if (!m || m[5] == null || !(m[0] + m[1]) || !visible(r.bb, 10)) continue;
         out.push(`<path d="${pd(r[3])}" fill="none" stroke="${corTraf(m[5])}" stroke-width="${n(Math.max(2, r[1] * s * .4))}" stroke-linejoin="round"/>`); }
@@ -1195,6 +1202,8 @@
         if (g.fl & 1) { linhaSvg(d, '#6d7278', w, dash([w * 2.2, w * 1.6])); continue; }
         linhaSvg(d, '#6d7278', w + 1.4); linhaSvg(d, '#ffffff', w * .55, dash([w * 2.5, w * 2.5]) + ' stroke-linecap="butt"'); }
       else if (g.kind === 'mono') linhaSvg(grupoD(g.list), 'rgba(150,90,200,.95)', Math.max(1.3, g.w * s * .35));
+      else if (g.kind === 'metro') { const w = Math.max(1.6, g.w * s * .5), d = grupoD(g.list); linhaSvg(d, '#3f6fb5', w + 1.2); linhaSvg(d, '#ffffff', w * .35); }
+      else if (g.kind === 'cable') { const d = grupoD(g.list); if (!d) continue; linhaSvg(d, COR_CABO, 1.6); if (s > .06) linhaSvg(d, COR_CABO, 5, dash([.1, 16])); }
       else if (g.kind === 'power' && layers.energia) linhaSvg(grupoD(g.list), '#f9ab00', 1, dash([4, 4]));
     }
     // nomes de ruas (mesma colocação do canvas)
@@ -1276,7 +1285,7 @@
     const F = [], feat = (geometry, properties) => F.push({ type: 'Feature', geometry, properties });
     const limpo = o => { for (const k in o) if (o[k] == null || o[k] === '') delete o[k]; return o; };
     for (const r of D.estradas) {
-      const m = r[6], layer = r[0] === 'train' || r[0] === 'mono' ? 'rail' : r[0] === 'power' ? 'power' : 'road';
+      const m = r[6], layer = ['train', 'mono', 'metro'].includes(r[0]) ? 'rail' : r[0] === 'pista' ? 'runway' : r[0] === 'cable' ? 'cable_car' : r[0] === 'canal' ? 'canal' : r[0] === 'power' ? 'power' : 'road';
       feat({ type: 'LineString', coordinates: linhaC(r[3]) }, limpo({ layer, kind: r[0], name: r[4] >= 0 ? D.streets[r[4]] : null, width_m: Math.round(r[1] * 10) / 10,
         tunnel: r[2] & 1 ? true : null, bridge: r[2] & 2 ? true : null,
         lanes: m ? m[0] + m[1] : null, oneway: m && m[0] + m[1] > 0 ? !(m[0] && m[1]) : null, traffic_avg: m ? m[5] : null, traffic_peak: m ? m[6] : null }));
