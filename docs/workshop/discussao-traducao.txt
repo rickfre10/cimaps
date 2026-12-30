@@ -2,7 +2,12 @@ Translations: report a mistake or help / Traduções / Traducciones
 
 [b]Found a wrong or strange translation? Tell me here.[/b]
 
-Cimaps is available in English, Portuguese and Spanish. German, Chinese and Japanese are planned. I speak only a little German, and no Chinese or Japanese, so I need your help to get those right.
+[b]How the translations are made[/b]
+[list]
+[*] [b]Portuguese:[/b] the original text, not translated by AI.
+[*] [b]English and Spanish:[/b] translated by AI. I speak both languages and reviewed the texts myself.
+[*] [b]German, Chinese and Japanese (planned):[/b] will be translated only by AI, with no human review, because I don't know these languages well enough to check them. Expect mistakes. If you speak one of them, your help matters most here.
+[/list]
 
 Please copy this and fill it in:
 
@@ -25,6 +30,8 @@ Where it appears (map, game options, button...):
 
 [b]Português[/b]
 
+O português é o texto original, sem tradução por IA. O inglês e o espanhol foram traduzidos por IA, e eu revisei os textos, porque domino as duas línguas. Alemão, chinês e japonês (planejados) serão traduzidos só por IA, sem revisão humana, porque não domino essas línguas. Pode haver erros, e é aí que a sua ajuda mais importa.
+
 Achou uma tradução errada ou estranha? Avise aqui. Informe o idioma, o texto [b]exatamente como aparece[/b], sua sugestão e onde ele aparece (mapa, opções do jogo, botão...). É pelo texto exato que eu encontro a frase no código. Se não der para copiar, mande uma captura de tela.
 
 Se preferir, [url=https://github.com/rickfre10/cimaps/issues/new?template=translation.yml]avise pelo GitHub[/url] ou corrija você mesmo com um pull request: veja o [url=https://github.com/rickfre10/cimaps/blob/main/CONTRIBUTING.md#translating]guia de tradução[/url] (em inglês).
@@ -32,6 +39,8 @@ Se preferir, [url=https://github.com/rickfre10/cimaps/issues/new?template=transl
 [hr][/hr]
 
 [b]Español[/b]
+
+El portugués es el texto original, sin traducción por IA. El inglés y el español se tradujeron con IA, y yo revisé los textos, porque domino ambos idiomas. El alemán, el chino y el japonés (previstos) se traducirán solo con IA, sin revisión humana, porque no domino esos idiomas. Puede haber errores, y ahí es donde más importa tu ayuda.
 
 ¿Has visto una traducción incorrecta o extraña? Avísame aquí. Indica el idioma, el texto [b]exactamente como aparece[/b], tu sugerencia y dónde aparece (mapa, opciones del juego, botón...). Con el texto exacto encuentro la frase en el código. Si no puedes copiarlo, envía una captura de pantalla.
 
