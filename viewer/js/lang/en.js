@@ -176,7 +176,7 @@ I18N.add('en', {
   'od.outside': 'Outside the city', 'od.noDistrict': 'No district', 'od.districtN': 'District {n}',
   'mode.walk': 'walking', 'mode.bike': 'bicycle', 'mode.car': 'car', 'mode.taxi': 'taxi', 'mode.bus': 'bus', 'mode.trolleybus': 'trolleybus',
   'mode.tram': 'tram', 'mode.metro': 'metro', 'mode.train': 'train', 'mode.monorail': 'monorail', 'mode.ship': 'ship', 'mode.ferry': 'ferry',
-  'mode.plane': 'plane', 'mode.cablecar': 'cable car', 'mode.blimp': 'blimp', 'mode.helicopter': 'helicopter', 'mode.transit': 'public transit',
+  'mode.plane': 'plane', 'mode.cablecar': 'cable car', 'mode.blimp': 'blimp', 'mode.helicopter': 'helicopter', 'mode.transit': 'public transit', 'mode.tours': 'tours', 'mode.post': 'mail',
   'purpose.home': 'going home', 'purpose.work': 'work', 'purpose.school': 'school', 'purpose.shopping': 'shopping',
   'purpose.leisure': 'leisure', 'purpose.visit': 'visit', 'purpose.other': 'other',
 

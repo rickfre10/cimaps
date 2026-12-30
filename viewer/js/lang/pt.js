@@ -186,7 +186,7 @@ I18N.add('pt', {
   'od.outside': 'Fora da cidade', 'od.noDistrict': 'Sem bairro', 'od.districtN': 'Bairro {n}',
   'mode.walk': 'a pé', 'mode.bike': 'bicicleta', 'mode.car': 'carro', 'mode.taxi': 'táxi', 'mode.bus': 'ônibus', 'mode.trolleybus': 'trólebus',
   'mode.tram': 'VLT', 'mode.metro': 'metrô', 'mode.train': 'trem', 'mode.monorail': 'monotrilho', 'mode.ship': 'navio', 'mode.ferry': 'balsa',
-  'mode.plane': 'avião', 'mode.cablecar': 'teleférico', 'mode.blimp': 'dirigível', 'mode.helicopter': 'helicóptero', 'mode.transit': 'transporte público',
+  'mode.plane': 'avião', 'mode.cablecar': 'teleférico', 'mode.blimp': 'dirigível', 'mode.helicopter': 'helicóptero', 'mode.transit': 'transporte público', 'mode.tours': 'turismo', 'mode.post': 'correios',
   'purpose.home': 'voltar para casa', 'purpose.work': 'trabalho', 'purpose.school': 'escola', 'purpose.shopping': 'compras',
   'purpose.leisure': 'lazer', 'purpose.visit': 'visita', 'purpose.other': 'outros',
 
