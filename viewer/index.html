@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Cimaps — Cities: Skylines maps</title>
+<meta name="description" content="Library of Cities: Skylines maps with a map-app look: streets, buildings, transit lines and search.">
+<link rel="stylesheet" href="css/app.css?v=27">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-32.png?v=2">
+<link rel="apple-touch-icon" href="icons/icon-192.png?v=2">
+<meta name="theme-color" content="#005a72">
+</head>
+<body>
+
+<!-- ============ BIBLIOTECA ============ -->
+<section id="library">
+  <header>
+    <h1><img class="logo" src="icons/icon-192.png?v=2" alt=""> <span>Cimaps</span></h1>
+    <span id="modo" class="chip"></span>
+    <select id="langSel" class="btn" data-i18n-title="lang.label" style="padding:0 8px"></select>
+    <button class="btn" id="atalhoBtn" data-i18n-title="lib.shortcut.title"><i data-i="monitor-down" data-s="16"></i> <span data-i18n="lib.shortcut">Atalho na área de trabalho</span></button>
+    <button class="btn" id="attBtn" data-i18n-title="upd.btn.title"><i data-i="refresh-cw" data-s="16"></i> <span data-i18n="upd.btn">Atualizar</span></button>
+    <label class="btn primary" for="fileIn"><i data-i="upload" data-s="16"></i> <span data-i18n="lib.import">Importar mapa</span></label>
+    <input id="fileIn" type="file" accept=".cslmap,.gz,.cslmap.gz,.json,.json.gz,.zip" multiple hidden>
+  </header>
+  <main>
+    <div id="grid"></div>
+    <div id="empty" hidden>
+      <div class="drop">
+        <div class="big"><i data-i="map" data-s="48"></i></div>
+        <h2 data-i18n="lib.empty.title">Nenhum mapa salvo ainda</h2>
+        <p data-i18n-html="lib.empty.body"></p>
+      </div>
+    </div>
+  </main>
+  <div id="dropHint" hidden data-i18n="lib.drop">Solte o arquivo para importar</div>
+</section>
+
+<!-- ============ MAPA ============ -->
+<section id="mapview" hidden>
+  <canvas id="map"></canvas>
+
+  <div id="side">
+    <div id="search">
+      <div class="card box">
+        <button id="menuBtn" data-i18n-title="map.myMaps"><i data-i="arrow-left" data-s="22"></i></button>
+        <input id="q" type="search" data-i18n-placeholder="map.search" autocomplete="off">
+        <button id="clear" data-i18n-title="map.clear"><i data-i="x" data-s="20"></i></button>
+      </div>
+      <button id="dirBtn" class="card" data-i18n-title="map.directions"><i data-i="navigation" data-s="21"></i></button>
+      <div id="results" class="card"></div>
+    </div>
+    <div id="title"><b id="tCity"></b><br><span id="tGen"></span></div>
+
+    <div id="route" class="card" hidden>
+      <button class="x" id="routeX" data-i18n-title="route.close"><i data-i="x" data-s="18"></i></button>
+      <div class="seg" id="routeMode"><button data-m="car" class="on"><i data-i="car" data-s="16"></i> <span data-i18n="route.car">Carro</span></button><button data-m="walk"><i data-i="footprints" data-s="16"></i> <span data-i18n="route.walk">A pé</span></button><button data-m="transit"><i data-i="bus" data-s="16"></i> <span data-i18n="route.transit">Transporte</span></button></div>
+      <div class="rp"><span class="pin a">A</span><input id="rA" data-i18n-placeholder="route.from" autocomplete="off"><button class="pick" data-p="a" data-i18n-title="route.pick"><i data-i="map-pin" data-s="18"></i></button></div>
+      <div class="rp"><span class="pin b">B</span><input id="rB" data-i18n-placeholder="route.to" autocomplete="off"><button class="pick" data-p="b" data-i18n-title="route.pick"><i data-i="map-pin" data-s="18"></i></button></div>
+      <div id="rHint" class="mut" hidden></div>
+      <div id="rRes"></div>
+      <div id="rResults" class="card"></div>
+    </div>
+
+    <div id="drawer" class="card" hidden>
+      <button class="x" id="drawerX" data-i18n-title="map.close"><i data-i="x" data-s="18"></i></button>
+      <div id="drawerBody"></div>
+    </div>
+  </div>
+
+  <button id="layersBtn" class="card" data-i18n-title="map.layers"><i data-i="layers" data-s="22"></i></button>
+  <button id="exportBtn" class="card"><i data-i="download" data-s="18"></i> <span data-i18n="exp.btn">Exportar</span></button>
+  <button id="attMapaBtn" class="card" data-i18n-title="upd.btn.title"><i data-i="refresh-cw" data-s="20"></i></button>
+  <button id="moreBtn" class="card" data-i18n-title="more.title"><i data-i="ellipsis-vertical" data-s="20"></i></button>
+  <div id="exportMenu" class="card menu" hidden>
+    <button data-exp="png"><b data-i18n="exp.png">Imagem (PNG)</b><small data-i18n="exp.view">Vista atual</small></button>
+    <button data-exp="svg"><b data-i18n="exp.svg">Vetor (SVG)</b><small data-i18n="exp.view">Vista atual</small></button>
+    <button data-exp="geojson"><b data-i18n="exp.geojson">GIS (GeoJSON)</b><small data-i18n="exp.whole">Cidade inteira</small></button>
+  </div>
+  <div id="moreMenu" class="card menu" hidden>
+    <button id="menuInstalar" data-i18n="inst.menu">Instalar como app</button>
+    <button id="diagBtn" data-i18n="panel.names">Ver nomes de ruas e edifícios no arquivo</button>
+    <button id="modBtn" data-i18n="panel.addData">Adicionar dados do jogo (.json do Cimaps)</button>
+  </div>
+  <div id="panel" class="card">
+    <h4 data-i18n="panel.mapType">Tipo de mapa</h4>
+    <div class="seg"><button data-base="claro" class="on" data-i18n="panel.light">Claro</button><button data-base="terreno" data-i18n="panel.terrain">Relevo</button></div>
+    <div id="densBox" hidden>
+      <h4 data-i18n="panel.colorBy">Colorir edifícios por</h4>
+      <div class="seg" id="corModo"><button data-c="tipo" class="on" data-i18n="panel.type">Tipo</button><button data-c="mor" data-i18n="panel.residents">Moradores</button><button data-c="emp" data-i18n="panel.jobs">Empregos</button></div>
+      <div id="legenda"></div>
+    </div>
+    <h4 data-i18n="panel.layers">Camadas</h4>
+    <div id="layerList"></div>
+    <div id="legExtra"></div>
+    <h4 class="tg" id="linhasH"><span data-i18n="panel.lines">Linhas de transporte</span></h4>
+    <div id="linhasBox">
+      <button class="btn" id="tabBtn" hidden><i data-i="table" data-s="16"></i> <span data-i18n="tab.open">Tabela das linhas</span></button>
+      <div id="lotBox"></div>
+      <div id="legLot"></div>
+      <div id="lineList"></div>
+    </div>
+    <h4 class="tg" id="poisH"><span data-i18n="panel.pois">Pontos de interesse</span></h4>
+    <div id="poisBox">
+      <div id="rotBox"></div>
+      <div id="poiList"></div>
+    </div>
+    <h4 id="dadosH" data-i18n="panel.data">Dados</h4>
+    <button class="btn" id="odBtn" style="width:100%" hidden data-i18n="panel.od">Origem e destino das viagens</button>
+    <input id="modIn" type="file" accept=".json,.gz,.zip" hidden>
+  </div>
+
+  <div id="zoom" class="card">
+    <button id="zin" data-i18n-title="map.zoomIn"><i data-i="plus" data-s="22"></i></button><button id="zout" data-i18n-title="map.zoomOut"><i data-i="minus" data-s="22"></i></button><button id="home" class="home" data-i18n-title="map.home"><i data-i="locate-fixed" data-s="20"></i></button>
+  </div>
+  <div id="info" class="card"><button class="x" id="infoX"><i data-i="x" data-s="18"></i></button><div id="infoBody"></div></div>
+  <div id="status"><span id="coords"></span><span id="scale"><span id="scaleTxt"></span><span id="scalebar"></span></span></div>
+</section>
+
+<!-- apoio ao mod: aparece na biblioteca e no mapa aberto -->
+<button id="apoioBtn" class="card" hidden data-i18n-title="sup.title"><i data-i="star" data-s="20"></i></button>
+<aside id="apoio" class="card" hidden>
+  <button class="x" id="apoioX" data-i18n-title="map.close"><i data-i="x" data-s="18"></i></button>
+  <h3 data-i18n="sup.title">Curtiu o Cimaps?</h3>
+  <p data-i18n="sup.body">Favorite e avalie o mod na Steam: ajuda mais gente a encontrar.</p>
+  <a class="btn primary" id="apoioSteam" target="_blank" rel="noopener"><i data-i="star" data-s="16"></i> <span data-i18n="sup.steam">Favoritar na Steam</span></a>
+  <div id="doar"></div>
+</aside>
+<!-- convite para instalar: só depois que o cartão de apoio foi fechado -->
+<aside id="instalar" class="card" hidden>
+  <h3 data-i18n="inst.title">Instale o Cimaps no computador</h3>
+  <p data-i18n="inst.body">Abra seus mapas com um clique, mesmo com o jogo fechado.</p>
+  <div class="acoes"><button class="btn primary" id="instalarSim"><i data-i="monitor-down" data-s="16"></i> <span data-i18n="inst.yes">Instalar</span></button><button class="btn" id="instalarNao" data-i18n="inst.no">Agora não</button></div>
+</aside>
+
+<div id="toast" class="card" role="status" hidden></div>
+
+<!-- ============ IMPORTAÇÃO ============ -->
+<div id="importOv" class="overlay" hidden>
+  <div class="card modal">
+    <h3 id="impTitle" data-i18n="imp.title">Importando mapa…</h3>
+    <div class="bar"><i id="impBar"></i></div>
+    <p id="impMsg" data-i18n="imp.reading">Lendo arquivo…</p>
+    <p class="mut" id="impErr" hidden></p>
+    <button class="btn" id="impClose" hidden data-i18n="imp.close">Fechar</button>
+  </div>
+</div>
+
+<!-- ============ DADOS DO ARQUIVO ============ -->
+<div id="dlg" class="overlay" hidden>
+  <div class="card modal wide">
+    <button class="x" id="dlgX"><i data-i="x" data-s="18"></i></button>
+    <div id="dlgBody"></div>
+  </div>
+</div>
+
+<script src="js/i18n.js?v=27"></script>
+<script src="js/lang/pt.js?v=27"></script>
+<script src="js/lang/en.js?v=27"></script>
+<script src="js/lang/es.js?v=27"></script>
+<script src="js/parser.js?v=27"></script>
+<script src="js/vendor/icons.js?v=27"></script>
+<script src="js/rotas.js?v=27"></script>
+<script src="js/linhas.js?v=27"></script>
+<script src="js/pasta.js?v=27"></script>
+<script src="js/store.js?v=27"></script>
+<script src="js/app.js?v=27"></script>
+</body>
+</html>

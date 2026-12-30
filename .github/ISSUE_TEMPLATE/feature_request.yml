@@ -1,0 +1,11 @@
+name: Feature request
+description: Suggest an improvement / Sugira uma melhoria
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What would you like to do?
+      description: Describe what you want to see or do on the map, and why. You can write in English or Portuguese.
+    validations:
+      required: true

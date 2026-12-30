@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>html,body{margin:0;background:#fff}svg{display:block}</style></head><body>
+<script src="../../viewer/js/vendor/icons.js"></script>
+<script>
+// Fundo da capa: cidade fictícia desenhada com as regras (cores, vias, ícones) do visualizador.
+// ?w=&h= tamanho em px; ?x=&y=&vw= recorte do mundo (canto e largura)
+const P = new URLSearchParams(location.search), num = (k, d) => P.has(k) ? +P.get(k) : d;
+const W = num('w', 1920), H = num('h', 1080), VX = num('x', 0), VY = num('y', 0), VW = num('vw', 1920), VH = VW * H / W;
+let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const out = [], n = v => v.toFixed(1), add = s => out.push(s);
+const FONTE = 'Roboto, "Segoe UI", Arial, sans-serif';
+
+// ---------- malha: colunas i, linhas j, girada ----------
+const ANG = -12 * Math.PI / 180, CO = Math.cos(ANG), SI = Math.sin(ANG), CX = 960, CY = 540;
+const mundo = (u, v) => [CX + u * CO - v * SI, CY + u * SI + v * CO];
+const cum = (passos, ini) => { const o = {}; let p = 0; for (let k = 0; k <= 14; k++) { o[k] = p; p += passos[((k % passos.length) + passos.length) % passos.length]; } p = 0; for (let k = -1; k >= -14; k--) { p -= passos[((k % passos.length) + passos.length) % passos.length]; o[k] = p; } return k => o[k] + ini; };
+const meia = f => k => Number.isInteger(k) ? f(k) : (f(Math.floor(k)) + f(Math.ceil(k))) / 2;
+const U = cum([164, 150, 172], -20), V = meia(cum([108, 100, 112, 104], 10));
+const avI = i => i % 3 === 0, avJ = j => j % 4 === 0;
+const lwI = i => avI(i) ? 25 : 14, lwJ = j => avJ(j) ? 25 : 14;
+const no = (i, j) => mundo(U(i), V(j));
+
+// ---------- curvas ----------
+const suave = (pts, k = 14) => { const r = []; for (let i = 0; i < pts.length - 1; i++) { const a = pts[Math.max(0, i - 1)], b = pts[i], c = pts[i + 1], d = pts[Math.min(pts.length - 1, i + 2)];
+  for (let t = 0; t < k; t++) { const s = t / k, f = q => .5 * (2 * b[q] + (c[q] - a[q]) * s + (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * s * s + (3 * b[q] - a[q] - 3 * c[q] + d[q]) * s * s * s); r.push([f(0), f(1)]); } } r.push(pts[pts.length - 1]); return r; };
+const paralela = (l, d) => l.map((p, i) => { const a = l[Math.max(0, i - 1)], b = l[Math.min(l.length - 1, i + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]); return [p[0] - (b[1] - a[1]) / L * d, p[1] + (b[0] - a[0]) / L * d]; });
+const dist = (p, l) => { let m = 1e9; for (let i = 0; i < l.length - 1; i++) { const [ax, ay] = l[i], [bx, by] = l[i + 1], dx = bx - ax, dy = by - ay, t = Math.max(0, Math.min(1, ((p[0] - ax) * dx + (p[1] - ay) * dy) / (dx * dx + dy * dy || 1))); m = Math.min(m, Math.hypot(p[0] - ax - t * dx, p[1] - ay - t * dy)); } return m; };
+const dentro = (p, g) => { let c = false; for (let i = 0, j = g.length - 1; i < g.length; j = i++) if ((g[i][1] > p[1]) !== (g[j][1] > p[1]) && p[0] < (g[j][0] - g[i][0]) * (p[1] - g[i][1]) / (g[j][1] - g[i][1]) + g[i][0]) c = !c; return c; };
+const D = (l, fecha) => 'M' + l.map(p => n(p[0]) + ' ' + n(p[1])).join('L') + (fecha ? 'Z' : '');
+const arred = (l, r) => { let d = 'M' + l[0].map(n).join(' '); for (let i = 1; i < l.length - 1; i++) { const [a, b, c] = [l[i - 1], l[i], l[i + 1]], q = (o) => { const L = Math.hypot(o[0] - b[0], o[1] - b[1]), k = Math.min(r, L / 2) / L; return [b[0] + (o[0] - b[0]) * k, b[1] + (o[1] - b[1]) * k]; }; d += 'L' + q(a).map(n).join(' ') + 'Q' + b.map(n).join(' ') + ' ' + q(c).map(n).join(' '); } return d + 'L' + l[l.length - 1].map(n).join(' '); };
+const traco = (d, cor, w, ex = '') => add(`<path d="${d}" fill="none" stroke="${cor}" stroke-width="${n(w)}" stroke-linecap="round" stroke-linejoin="round" ${ex}/>`);
+const poli = (l, cor, ex = '') => add(`<path d="${D(l, true)}" fill="${cor}" ${ex}/>`);
+
+// ---------- geografia ----------
+const costa = suave([[1010, 1420], [1090, 1230], [1160, 1090], [1290, 985], [1450, 930], [1580, 830], [1660, 700], [1790, 610], [1960, 560], [2200, 540]]);
+const agua = [...costa, [2300, 1500], [1000, 1500]];
+const orla = paralela(costa, -44);
+const rodovia = suave([[-160, 905], [120, 858], [420, 795], [760, 722], [1080, 668], [1340, 672], [1560, 742], [1760, 850], [2060, 1010]]);
+const trilho = [mundo(U(2) + 95, V(-3.5)), mundo(U(9), V(-3.5))];
+
+// ---------- equipamentos: superquadras [i, j, larg, alt] ----------
+const COR = { edu: '#f29900', hea: '#d93025', fire: '#e8710a', pol: '#174ea6', trn: '#137333', mon: '#a142f4' };
+const IC = { edu: 'graduation-cap', hea: 'cross', fire: 'flame', pol: 'shield', trn: 'bus', mon: 'landmark' };
+const PARQUES = [[-6, -3, 2, 2, 'Oak Park'], [2, -6, 2, 1, 'Station Gardens'], [-2, 4, 2, 2, 'Lakeside Park', 1], [-1, -5, 1, 1, ''], [4, -1, 1, 2, 'Bay Park']];
+const EQUIP = { '-4,-4': ['hea', 'General Hospital', 1], '-5,2': ['edu', 'High School', 1], '-6,0': ['fire', '', 0], '-3,-5': ['edu', 'Library', 0], '1,-5': ['mon', 'City Hall', 1], '2,-4': ['trn', 'Central Station', 1],
+  '4,-3': ['edu', 'University', 1], '3,-2': ['pol', '', 0], '-4,4': ['pol', 'Police Station', 0], '0,3': ['edu', 'Elementary School', 0], '1,4': ['mon', 'Museum', 1], '-3,6': ['hea', '', 0], '0,-6': ['fire', '', 0], '-1,-1': ['mon', '', 0], '0,1': ['hea', '', 0] };
+const dono = new Map(); PARQUES.forEach(p => { for (let a = 0; a < p[2]; a++) for (let b = 0; b < p[3]; b++) dono.set((p[0] + a) + ',' + (p[1] + b), p); });
+const livre = (p, m) => !dentro(p, agua) && dist(p, orla) > 12 + m && dist(p, rodovia) > 24 + m && dist(p, trilho) > 11 + m;
+const quad = (u0, v0, u1, v1) => [mundo(u0, v0), mundo(u1, v0), mundo(u1, v1), mundo(u0, v1)];
+const cabe = (q, m = 0) => q.every(p => livre(p, m)) && livre([(q[0][0] + q[2][0]) / 2, (q[0][1] + q[2][1]) / 2], m) && [0, 1, 2, 3].every(k => livre([(q[k][0] + q[(k + 1) % 4][0]) / 2, (q[k][1] + q[(k + 1) % 4][1]) / 2], m));
+
+// ---------- terreno, quadras e lotes ----------
+add(`<rect x="-400" y="-400" width="3000" height="2400" fill="#f4e6db"/>`);
+const pinos = [], rot = [];
+const arvores = (u0, v0, u1, v1, q, evita) => { for (let k = 0; k < q; k++) { const u = u0 + 9 + rnd() * (u1 - u0 - 18), v = v0 + 9 + rnd() * (v1 - v0 - 18), p = mundo(u, v); if (!livre(p, 4) || (evita && evita(u, v))) continue; add(`<circle cx="${n(p[0])}" cy="${n(p[1])}" r="${n(4 + rnd() * 4)}" fill="#8fcb82" fill-opacity=".75"/>`); } };
+for (let i = -9; i < 9; i++) for (let j = -11; j < 11; j++) {
+  if (dono.has(i + ',' + j)) continue;
+  const u0 = U(i) + lwI(i) / 2 + 3, u1 = U(i + 1) - lwI(i + 1) / 2 - 3, v0 = V(j) + lwJ(j) / 2 + 3, v1 = V(j + 1) - lwJ(j + 1) / 2 - 3;
+  const c = mundo((u0 + u1) / 2, (v0 + v1) / 2), e = EQUIP[i + ',' + j], du = (i + .5) / 3.2, dv = (j + 1.5) / 4, centro = Math.hypot(du, dv) + (rnd() - .5) * .3;
+  poli(quad(u0, v0, u1, v1), centro < 1.1 ? '#efe9e4' : '#e3efd9');
+  let ini = u0, desloca = 0;
+  if (e) { const m = e[2] ? u1 : u0 + (u1 - u0) * .45, q = quad(u0, v0, m, v1); if (e[0] === 'trn' || cabe(q)) { poli(q, COR[e[0]]); pinos.push([...mundo((u0 + m) / 2, (v0 + v1) / 2), e[0], e[1], e[2]]); if (e[2]) continue; ini = m; } }
+  // duas fileiras de lotes de fundos uma para a outra; pátio no meio
+  const meio = (v0 + v1) / 2, patio = centro < 1.1 ? 3 : 6;
+  for (const [a, b] of [[v0, meio - patio], [meio + patio, v1]]) for (let u = ini; u < u1 - 1;) {
+    const alvo = centro < .7 ? 34 + rnd() * 22 : centro < 1.25 ? 26 + rnd() * 14 : 19 + rnd() * 8, f = u1 - u - alvo < 16 ? u1 : u + alvo;
+    const r = rnd(), cor = centro < .55 ? (r < .75 ? '#8e9fe0' : '#7fa9e6') : centro < .85 ? (r < .5 ? '#7fa9e6' : r < .85 ? '#a9c8ef' : '#8e9fe0') : centro < 1.25 ? (r < .7 ? '#eeb08e' : '#a9c8ef') : (r < .92 ? '#f6d9bd' : '#a9c8ef');
+    const q = quad(u, a, f, b); if (cabe(q)) poli(q, cor, 'stroke="#5a4638" stroke-opacity=".28" stroke-width=".7"'); u = f;
+  }
+}
+for (const [i, j, a, b, nome, lago] of PARQUES) {
+  const u0 = U(i) + lwI(i) / 2 + 3, u1 = U(i + a) - lwI(i + a) / 2 - 3, v0 = V(j) + lwJ(j) / 2 + 3, v1 = V(j + b) - lwJ(j + b) / 2 - 3, um = (u0 + u1) / 2, vm = (v0 + v1) / 2, ru = (u1 - u0) * .27, rv = (v1 - v0) * .27;
+  poli(quad(u0, v0, u1, v1), '#c5e6b4');
+  const el = []; for (let k = 0; k <= 40; k++) el.push(mundo(um + Math.cos(k / 20 * Math.PI) * ru, vm + Math.sin(k / 20 * Math.PI) * rv));
+  if (a * b > 1) { traco(D(el, true), '#d9c8b2', 4); [[u0, v0], [u1, v0], [u1, v1], [u0, v1]].forEach(([x, y], k) => { const t = Math.PI * (k * .5 + 1.25); traco(D([mundo(x, y), mundo(um + Math.cos(t) * ru, vm + Math.sin(t) * rv)]), '#d9c8b2', 4); }); }
+  if (lago) { const l = []; for (let k = 0; k < 12; k++) { const t = k / 6 * Math.PI, r = .62 + .1 * Math.sin(k * 2.3); l.push(mundo(um + Math.cos(t) * ru * r, vm + Math.sin(t) * rv * r)); } poli(suave([...l, l[0]], 6), '#a8d2e2', 'stroke="#8dbfd2" stroke-width="1"'); }
+  arvores(u0, v0, u1, v1, 34 * a * b, (u, v) => { const r = Math.hypot((u - um) / ru, (v - vm) / rv); return r < 1.18 && (lago || r > .8); });
+  if (nome) rot.push([...mundo(um, vm + (lago ? rv + 17 : 0)), nome, 0, 15, '#188038', 'font-style="italic" font-weight="500"']);
+}
+
+// ---------- vias: contorno e depois miolo ----------
+const reta = (a, b) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), x = (b[0] - a[0]) / L, y = (b[1] - a[1]) / L; return D([[a[0] - x, a[1] - y], [b[0] + x, b[1] + y]]); };
+const BT = 'style="stroke-linecap:butt"';
+const vias = []; const interno = (i, j, vert) => { const a = dono.get(vert ? (i - 1) + ',' + j : i + ',' + (j - 1)), b = dono.get(i + ',' + j); return a && a === b; };
+for (let i = -9; i <= 9; i++) for (let j = -11; j < 11; j++) if (!interno(i, j, true)) vias.push([reta(no(i, j), no(i, j + 1)), lwI(i)]);
+for (let j = -11; j <= 11; j++) for (let i = -9; i < 9; i++) if (!interno(i, j, false)) vias.push([reta(no(i, j), no(i + 1, j)), lwJ(j)]);
+vias.forEach(([d, w]) => traco(d, '#c4c7cc', w + 2, BT)); vias.forEach(([d, w]) => traco(d, '#fff', w, BT));
+
+// ---------- orla, praia e mar ----------
+poli([...orla, ...[...costa].reverse()], '#f4e3b5');
+traco(D(orla), '#c4c7cc', 24); traco(D(orla), '#fff', 22);
+poli(agua, '#a8d2e2'); traco(D(costa), '#fff', 3, 'stroke-opacity=".7"');
+
+// ---------- trilho ----------
+traco(D(trilho), '#6d7278', 8); traco(D(trilho), '#fff', 4, 'stroke-dasharray="14 13" style="stroke-linecap:butt"');
+
+// ---------- rodovia com acessos à avenida ----------
+const acesso = i => { let k = 0, m = 1e9; const eixo = [no(i, -11), no(i, 11)]; rodovia.forEach((p, q) => { const d = dist(p, eixo); if (d < m) { m = d; k = q; } });
+  const X = rodovia[k], dv = [-SI, CO]; const r = []; for (const s of [-1, 1]) for (const t of [-1, 1]) { const h = rodovia.reduce((b, p) => { const e = Math.abs(Math.hypot(p[0] - X[0], p[1] - X[1]) - 125); return (p[0] - X[0]) * s > 0 && e < b[1] ? [p, e] : b; }, [X, 1e9])[0]; const a = [X[0] + dv[0] * t * 62, X[1] + dv[1] * t * 62]; r.push(`M${n(h[0])} ${n(h[1])}Q${n(X[0] + (h[0] - X[0]) * .3 + dv[0] * t * 22)} ${n(X[1] + (h[1] - X[1]) * .3 + dv[1] * t * 22)} ${n(a[0])} ${n(a[1])}`); } return r; };
+const rampas = [...acesso(-3), ...acesso(3)];
+traco(D(rodovia), '#7f8a93', 33, 'stroke-opacity=".28"');
+rampas.forEach(d => traco(d, '#dd9a28', 11)); traco(D(rodovia), '#dd9a28', 29); rampas.forEach(d => traco(d, '#fbc56a', 8)); traco(D(rodovia), '#fbc56a', 25); traco(D(rodovia), '#dd9a28', 1.6);
+// avenidas e ruas com ônibus passam por cima, em viaduto (e recebem os acessos)
+for (const i of [-6, -3, 0, 2, 3]) { const eixo = [no(i, -11), no(i, 11)], X = rodovia.reduce((b, p) => { const d = dist(p, eixo); return d < b[1] ? [p, d] : b; }, [0, 1e9])[0], u = (X[0] - CX) * CO + (X[1] - CY) * SI, v = -(X[0] - CX) * SI + (X[1] - CY) * CO, c = mundo(U(i), v), L = i % 3 ? 26 : 70;
+  const a = [c[0] + SI * L, c[1] - CO * L], b = [c[0] - SI * L, c[1] + CO * L]; traco(D([a, b]), '#9aa0a6', lwI(i) + 2.4, BT); traco(D([a, b]), '#fff', lwI(i), BT); }
+
+// ---------- linhas de ônibus: seguem as ruas, com paradas no meio das quadras ----------
+const eixos = [];
+const linha = (nos, cor) => {
+  const pts = nos.map(([i, j]) => no(i, j)), d = arred(pts, 16); traco(d, '#fff', 11); traco(d, cor, 7); eixos.push(pts);
+  let par = 0;
+  for (let k = 0; k < nos.length - 1; k++) { const [a, b] = [nos[k], nos[k + 1]], q = Math.max(Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1])), passo = a[0] === b[0] ? 2 : 1;
+    for (let t = 0; t < q; t += passo) { const f = (t + .5) / q, g = [a[0] + (b[0] - a[0]) / q * (t + .5), a[1] + (b[1] - a[1]) / q * (t + .5)];
+      const p0 = no(Math.floor(g[0]), Math.floor(g[1])), p1 = no(Math.ceil(g[0]), Math.ceil(g[1])), p = [(p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2];
+      if (dentro(p, agua)) continue; paradas.push([p, cor]); } } };
+const paradas = [];
+linha([[-9, -4], [0, -4], [0, -9]], '#e91e63');
+linha([[-3, 9], [-3, -9]], '#1fae6b');
+linha([[-9, 4], [-4, 4], [-4, 3], [2, 3], [2, -9]], '#5b2fc9');
+linha([[-7, 9], [-7, 0], [0, 0], [0, 6]], '#ff9d2e');
+paradas.push([no(0, 6), '#ff9d2e']);
+paradas.forEach(([p, cor]) => add(`<circle cx="${n(p[0])}" cy="${n(p[1])}" r="5" fill="#fff" stroke="${cor}" stroke-width="2.8"/>`));
+
+// ---------- rota de A a B, como nas direções do app ----------
+const rotaN = JSON.parse(P.get('rota') || '[[-5,-5],[-1,-5],[-1,-3],[5,-3],[5,-1]]'), rp = rotaN.map(([i, j]) => no(i, j));
+traco(arred(rp, 14), '#fff', 13); traco(arred(rp, 14), '#1a73e8', 8.5);
+
+// ---------- nomes ----------
+const texto = (x, y, t, g, s, cor, ex = '', hw = 4) => add(`<text x="${n(x)}" y="${n(y)}" transform="rotate(${n(g)} ${n(x)} ${n(y)})" text-anchor="middle" dominant-baseline="central" font-family='${FONTE}' font-size="${s}" fill="${cor}" stroke="#fff" stroke-opacity=".92" stroke-width="${hw}" stroke-linejoin="round" paint-order="stroke" ${ex}>${t}</text>`);
+const GR = ANG * 180 / Math.PI;
+eixos.push(rp);
+const NJ = ['Oak St', 'Willow St', 'Cedar St', 'Birch St', 'Harbor Ave', 'Museum St', 'Coral St', 'Pier St', 'Dock St', 'Reef St', 'Sand St'], NJn = ['', 'Main St', 'Garden St', 'College St', 'Park Ave', 'Library St', 'Pine St', 'Maple St', 'Union Ave', 'Elm St', 'Ash St', 'Hill St'];
+const NI = { '-6': 'Forest Ave', '-5': '1st St', '-4': '2nd St', '-3': 'Grand Ave', '-2': '3rd St', '-1': '4th St', 0: 'City Ave', 1: '5th St', 2: '6th St', 3: 'Station Ave', 4: '7th St', 5: '8th St', 6: 'Bay Ave' };
+const nomeRua = (a, b, t, g, av) => { const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; if (t && livre(m, 16) && dist(m, orla) > 75 && eixos.every(e => dist(m, e) > 12) && dist(m, rodovia) > 80) texto(m[0], m[1], t, g, av ? 14 : 11.5, '#3c4043', '', 3); };
+for (let j = -11; j <= 10; j++) for (let i = -9; i < 9; i++) if (((i + j * 2) % 3 + 3) % 3 === 0 && !interno(i, j, false)) nomeRua(no(i, j), no(i + 1, j), j < 0 ? NJn[-j] : NJ[j], GR, avJ(j));
+for (let i = -6; i <= 6; i++) for (let j = -10; j < 10; j++) if (((j + i) % 4 + 4) % 4 === 0 && !interno(i, j, true)) nomeRua(no(i, j), no(i, j + 1), NI[i], GR + 90, avI(i));
+rot.forEach(([x, y, t, g, s, c, ex]) => texto(x, y, t, g, s, c, ex));
+JSON.parse(P.get('bairros') || '[[238,82,"WESTSIDE"],[905,440,"DOWNTOWN"],[668,1022,"SOUTH END"],[1815,412,"EAST SIDE"]]').forEach(([x, y, t]) => texto(x, y, t.split('').join('\u00a0'), 0, 17, '#5f6368', 'font-weight="700"', 5));
+texto(num('bx', 1720), num('by', 980), 'Cim Bay', 0, 21, '#4f8ba6', 'font-style="italic" font-weight="500" stroke-width="0"', 0);
+
+// ---------- pinos com os ícones do app ----------
+const pino = (x, y, k, nome, cheio) => { const r = 13, z = 17; add(`<circle cx="${n(x)}" cy="${n(y)}" r="${r}" fill="${COR[k]}" stroke="#fff" stroke-width="2.4"/>`); add(Icons.svg(IC[k], { size: z, color: '#fff' }).replace('<svg ', `<svg x="${n(x - z / 2)}" y="${n(y - z / 2)}" `)); if (nome && cheio) texto(x, y + 25, nome, 0, 13.5, '#fff', 'font-weight="600"', 0); else if (nome) texto(x + 18, y, nome, 0, 13, COR[k] === '#f29900' ? '#b06000' : COR[k], 'font-weight="600" style="text-anchor:start"', 4.5); };
+pinos.forEach(p => pino(...p));
+[[rp[0], 'A', '#188038'], [rp[rp.length - 1], 'B', '#d93025']].forEach(([p, t, c]) => { const x = p[0], y = p[1]; add(`<path d="M${n(x)} ${n(y)}C${n(x - 5)} ${n(y - 14)} ${n(x - 19)} ${n(y - 20)} ${n(x - 19)} ${n(y - 35)}a19 19 0 0 1 38 0C${n(x + 19)} ${n(y - 20)} ${n(x + 5)} ${n(y - 14)} ${n(x)} ${n(y)}Z" fill="${c}" stroke="#fff" stroke-width="2.6"/><text x="${n(x)}" y="${n(y - 34)}" text-anchor="middle" dominant-baseline="central" font-family='${FONTE}' font-size="20" font-weight="700" fill="#fff">${t}</text>`); });
+
+document.body.insertAdjacentHTML('beforeend', `<svg id="mapa" xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="${VX} ${VY} ${VW} ${VH}">${out.join('')}</svg>`);
+document.title = 'pronto';
+</script></body></html>

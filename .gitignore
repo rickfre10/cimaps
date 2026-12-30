@@ -1,0 +1,13 @@
+bin/
+obj/
+node_modules/
+*.user
+.vs/
+.vscode/
+*.pid
+
+# city exports, for testing
+*.cslmap
+*.cslmap.gz
+*.moderncsl.json
+*.moderncsl.json.gz

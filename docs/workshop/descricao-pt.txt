@@ -1,0 +1,48 @@
+[h1]Cimaps[/h1]
+
+Veja sua cidade como um mapa de verdade, no estilo Google Maps, no navegador: busque qualquer rua ou prédio, trace rotas de carro, a pé ou de transporte público, veja a lotação das suas linhas e exporte o mapa como imagem, SVG ou arquivo GIS.
+
+[i]Antes se chamava "Modern CSL Map View". É o mesmo mod, com nome novo.[/i]
+
+[h2]Como funciona[/h2]
+[list]
+[*] Clique no [b]botão redondo do mapa[/b] no jogo, e a cidade abre no navegador. Para mudar o botão de lugar, é só arrastar. Se você usa o UnifiedUI, o botão também aparece lá.
+[*] Prefere não sair do jogo? Ligue [b]Abrir o mapa dentro do jogo[/b] nas opções para usar o navegador do overlay da Steam.
+[*] O mapa se atualiza toda vez que você salva. Dá para desligar isso nas opções.
+[*] Quer exportar sem salvar? Aperte [b]Ctrl+Shift+E[/b] ou vá em Opções → Cimaps → Exportar agora.
+[*] O mapa roda no seu computador. Sua cidade não é enviada para a internet, e você nem precisa de conexão.
+[/list]
+
+[h2]O que tem[/h2]
+[list]
+[*] [b]Busca[/b] de ruas, bairros, parques, escolas, hospitais, linhas e prédios com nome
+[*] [b]Detalhes do prédio[/b]: tipo, área, rua e parada mais próximas, serviços por perto, moradores, trabalhadores e estudantes
+[*] [b]Rotas[/b] de carro, a pé (pelos caminhos de verdade) e de transporte público, com baldeação
+[*] [b]Tabela das linhas[/b] (novo): passageiros e capacidade por semana, lotação média, trecho mais cheio, maior fila, veículos, intervalo e tempo de volta
+[*] [b]Detalhes da linha[/b] (novo): lotação parada a parada, mostrando onde enche e onde esvazia
+[*] [b]Camadas[/b]: trânsito, semáforos, bairros, rede elétrica, setas de mão única, lotação das linhas
+[*] [b]Origem e destino[/b]: como e por que as pessoas viajam entre os bairros
+[*] [b]Exportar[/b]: imagem PNG, vetor SVG ou GeoJSON para QGIS e outros programas de mapa
+[*] [b]Instalar como app[/b]: um clique cria um atalho na área de trabalho que abre o mapa numa janela própria
+[*] Disponível em português, inglês e espanhol, seguindo o idioma do jogo
+[/list]
+
+[h2]Dicas[/h2]
+[list]
+[*] Clique em [b]Atualizar[/b] no mapa para carregar o último save, mesmo com o jogo fechado. No Chrome e no Edge, você escolhe a pasta dos exports uma vez.
+[*] Deixe o jogo rodando, despausado, alguns minutos antes de exportar. O mod mede filas e lotação enquanto você joga.
+[*] Ficam guardados só os 5 exports mais recentes de cada cidade.
+[*] Os exports ficam em %USERPROFILE%\Saved Games\Cimaps (Opções → Cimaps → Abrir pasta).
+[/list]
+
+[h2]CSL Map View[/h2]
+Este é um mod independente. Não tem afiliação com o CSL Map View nem com o autor dele, e não precisa dele para funcionar. É compatível com os arquivos dele: dá para importar um .cslmap ou .cslmap.gz na biblioteca de mapas. Esses arquivos não trazem dados do jogo, como moradores, empregos e uso das linhas.
+
+Sem afiliação com o Google. Testado no Windows.
+
+[h2]Apoie o mod[/h2]
+O mod é gratuito. Se você curtiu, [b]avalie e adicione aos favoritos[/b]: ajuda mais gente a encontrar. Se também quiser doar:
+[list]
+[*] Brasil: [url=https://link.mercadopago.com.br/rickfre]Mercado Pago (Pix)[/url]
+[*] Outros países: [url=https://ko-fi.com/rickfre]Ko-fi[/url]
+[/list]

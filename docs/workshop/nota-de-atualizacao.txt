@@ -1,0 +1,14 @@
+[b]Security fix[/b]
+The mod runs a small server on your computer to show the map. Because of a bug, another program already running on your computer could use it to read files outside the mod's folder. The server does not accept connections from the internet or from other computers, and I know of no case of this being used. This version fixes it: just let Steam update the mod and restart the game.
+
+Exports are now saved in Saved Games\Cimaps, and your existing ones are moved there.
+
+[b]Correção de segurança[/b]
+O mod usa um pequeno servidor no seu computador para mostrar o mapa. Por causa de um erro, outro programa que já estivesse rodando no seu computador podia usá-lo para ler arquivos fora da pasta do mod. O servidor não aceita conexões da internet nem de outros computadores, e não conheço nenhum caso de uso dessa falha. Esta versão corrige o problema: basta deixar a Steam atualizar o mod e reiniciar o jogo.
+
+Os exports agora ficam em Jogos Salvos\Cimaps, e os que você já tem são movidos para lá.
+
+[b]Corrección de seguridad[/b]
+El mod usa un pequeño servidor en tu equipo para mostrar el mapa. Por un error, otro programa que ya estuviera en marcha en tu equipo podía usarlo para leer archivos fuera de la carpeta del mod. El servidor no acepta conexiones de internet ni de otros equipos, y no conozco ningún caso en que se haya usado este fallo. Esta versión lo corrige: solo deja que Steam actualice el mod y reinicia el juego.
+
+Las exportaciones ahora se guardan en Juegos guardados\Cimaps, y las que ya tienes se mueven allí.

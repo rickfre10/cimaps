@@ -1,0 +1,6 @@
+* text=auto
+*.ps1 text eol=crlf
+*.dll binary
+*.png binary
+*.woff2 binary
+viewer/js/vendor/** linguist-vendored

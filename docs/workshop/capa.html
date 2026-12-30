@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<!-- Capa 16:9 da galeria do Workshop, no mesmo desenho da quadrada (preview.png, feita no Canva). Gerada por render.js -->
+<style>
+@font-face{font-family:Bricolage;font-weight:500 800;src:url(../../viewer/fonts/bricolage-latin.woff2) format("woff2")}
+body{margin:0;width:1920px;height:1080px;background:url(fundo-16x9.png) center/cover;display:flex;align-items:center;justify-content:center;font-family:Bricolage,sans-serif}
+.cartao{width:1180px;padding:64px 0 60px;border-radius:90px;background:rgba(255,255,255,.93);box-shadow:0 0 14px 4px rgba(255,255,255,.8),0 18px 60px rgba(32,60,80,.28);display:flex;flex-direction:column;align-items:center}
+.marca{display:flex;align-items:center;gap:34px}
+.marca img{width:262px}
+h1{margin:0;font-size:236px;line-height:.9;font-weight:800;color:#005a72;letter-spacing:-.005em}
+p{margin:26px 0 40px;font-size:78px;line-height:1.1;font-weight:500;color:#111}
+.b{display:flex;gap:34px}.b svg{width:120px;height:84px;border-radius:10px;box-shadow:0 0 0 1px rgba(0,0,0,.12)}
+</style></head><body>
+<div class="cartao"><div class="marca"><img src="../../icones/logo.svg"><h1>CIMAPS</h1></div><p>Modern maps for your cities</p>
+<div class="b">
+<svg viewBox="0 0 60 42"><path fill="#009c3b" d="M0 0h60v42H0z"/><path d="M6 21 30 5l24 16-24 16Z" fill="#ffdf00"/><circle cx="30" cy="21" r="9.5" fill="#002776"/><path d="M20.9 18.7q9.5-2.5 18.5 4" fill="none" stroke="#fff" stroke-width="2"/></svg>
+<svg viewBox="0 0 60 42"><defs><clipPath id="t"><path d="M30 21h30v21zv21H0zH0V0zV0h30z"/></clipPath></defs><path fill="#012169" d="M0 0h60v42H0z"/><path d="M0 0l60 42M60 0L0 42" stroke="#fff" stroke-width="8"/><path d="M0 0l60 42M60 0L0 42" clip-path="url(#t)" stroke="#c8102e" stroke-width="5"/><path d="M30 0v42M0 21h60" stroke="#fff" stroke-width="13"/><path d="M30 0v42M0 21h60" stroke="#c8102e" stroke-width="7.8"/></svg>
+<svg viewBox="0 0 60 42"><path fill="#c60b1e" d="M0 0h60v42H0z"/><path fill="#ffc400" d="M0 10.5h60v21H0z"/><path fill="#ad1519" d="M15 16h9v7.5a4.5 4.5 0 0 1-9 0z"/><path fill="#c8b100" d="M15.5 12.5h8L22.700 15.300h-6.400zM12 16h1.800v11H12zM25.200 16H27v11h-1.800z"/><path fill="#fff" d="M19.500 17.200h3.300v3.300h-3.300z"/></svg>
+</div></div>
+<script>
+document.fonts.load('800 100px Bricolage').then(() => document.fonts.ready).then(() => { document.title = 'pronto'; });
+</script></body></html>

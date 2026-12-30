@@ -1,0 +1,31 @@
+name: Bug report
+description: Something is not working / Algo não funciona
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Include the steps to reproduce it and what you expected. You can write in English or Portuguese.
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where?
+      options:
+        - In the game (button, options, export)
+        - In the map (browser)
+        - Not sure
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Browser and system
+      placeholder: Edge 140, Windows 11
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots, log or exported file
+      description: For problems in the game, include the lines with [Cimaps] from Cities_Data\output_log.txt. An exported file contains the whole city.
