@@ -148,8 +148,9 @@ test('todo prédio aparece, menos peças do jogo e pedras', () => {
   assert.deepEqual(v('Disaster', 'Radio Mast Short', 'RadioMastAI'), ['svc', 'svc']);
   assert.deepEqual(v('Road', 'Snowdump', 'SnowDumpAI'), ['svc', 'svc']);
   assert.deepEqual(v('TipoDeUmaDlcFutura', 'Prédio novo', 'NovaAI'), ['svc', 'svc']);
+  for (const n of ['Caterpillar Museum', '1234567.Caterpillar_Data', '1234567.Pillars College_Data']) for (const ai of ['', 'MonumentAI']) assert.deepEqual(v('Monument', n, ai), ['svc', 'mon'], n);
   assert.equal(c('Disaster', 'Disaster Response Unit Backyard', 'DummyBuildingAI', { prntb: '7' })[4], true);
-  for (const a of [['Road', 'RoundaboutL', 'IntersectionAI'], ['Road', 'RoundaboutL', '', { icls: 'Highway' }], ['Road', 'HighwayBridgePillar', 'BuildingAI'], ['Road', 'HighwayBridgePillar'],
+  for (const a of [['Road', 'RoundaboutL', 'IntersectionAI'], ['Road', 'RoundaboutL', '', { icls: 'Highway' }], ['Road', 'HighwayBridgePillar', 'BuildingAI'], ['Road', 'HighwayBridgePillar'], ['PublicTransport', '1234567.Concrete Pillar 2_Data'], ['Beautification', 'Wooden Footbridge Pillar 12'],
     ['Disaster', 'Radio Mast Tall - Wire Anchor', 'BuildingAI'], ['Beautification', 'Boulder 01', 'DecorationBuildingAI'], ['Beautification', 'Cave 01'],
     ['Beautification', 'Wildlife Spawn Point', 'WildlifeSpawnPointAI']]) assert.equal(c(...a)[0], null, a.join(' '));
 });
