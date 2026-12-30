@@ -26,7 +26,7 @@ See your city as a real, Google Maps-style map in your browser: search any stree
 [*] [b]Origin–destination[/b]: how and why people travel between districts
 [*] [b]Export[/b]: PNG image, vector SVG, or GeoJSON for QGIS and other GIS tools
 [*] [b]Install as an app[/b]: one click puts a desktop shortcut that opens the map in its own window
-[*] Available in English, Portuguese and Spanish, following your game language
+[*] Available in English, Portuguese and Spanish, following your game language. Found a translation mistake? Tell me in the Discussions tab
 [/list]
 
 [h2]Tips[/h2]
@@ -80,7 +80,7 @@ Veja sua cidade como um mapa de verdade, no estilo Google Maps, no navegador: bu
 [*] [b]Origem e destino[/b]: como e por que as pessoas viajam entre os bairros
 [*] [b]Exportar[/b]: imagem PNG, vetor SVG ou GeoJSON para QGIS e outros programas de mapa
 [*] [b]Instalar como app[/b]: um clique cria um atalho na área de trabalho que abre o mapa numa janela própria
-[*] Disponível em português, inglês e espanhol, seguindo o idioma do jogo
+[*] Disponível em português, inglês e espanhol, seguindo o idioma do jogo. Achou um erro de tradução? Avise na aba Discussões
 [/list]
 
 [h2]Dicas[/h2]

@@ -57,6 +57,16 @@ older files still open.
 
 ## Translating
 
+### Fixing a text
+
+Found a wrong or strange translation? Use the [translation form](../../issues/new?template=translation.yml), or the translations
+discussion on the mod's Steam Workshop page. Copy the text exactly as it appears, so that we can find it in the code.
+
+To fix it yourself, search for that text in `viewer/js/lang/` (map) and `src/Txt.cs` (game), change it and open a pull request.
+Small fixes are welcome, even a single word.
+
+### Adding a language
+
 There are two sets of texts, and a complete translation covers both:
 
 1. **Viewer:** copy `viewer/js/lang/en.js` to `viewer/js/lang/<code>.js`. Translate the values, and keep the keys and the

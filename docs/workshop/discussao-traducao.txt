@@ -1,0 +1,38 @@
+Translations: report a mistake or help / Traduções / Traducciones
+
+[b]Found a wrong or strange translation? Tell me here.[/b]
+
+Cimaps is available in English, Portuguese and Spanish. German, Chinese and Japanese are planned. I speak only a little German, and no Chinese or Japanese, so I need your help to get those right.
+
+Please copy this and fill it in:
+
+[code]
+Language:
+Text as it appears now:
+Better text:
+Where it appears (map, game options, button...):
+[/code]
+
+[list]
+[*] [b]Copy the text exactly as it appears[/b], in the same language. That is how I find it in the code. If you can't copy it, a screenshot works too.
+[*] If you can, say why the new text is better: wrong meaning, unnatural, or not the word the game uses.
+[*] Not sure how to fix it? Report it anyway.
+[/list]
+
+[b]Prefer GitHub?[/b] You can [url=https://github.com/rickfre10/cimaps/issues/new?template=translation.yml]report it there[/url], or fix the text yourself and open a pull request. The [url=https://github.com/rickfre10/cimaps/blob/main/CONTRIBUTING.md#translating]translation guide[/url] explains how, and also how to add a new language.
+
+[hr][/hr]
+
+[b]Português[/b]
+
+Achou uma tradução errada ou estranha? Avise aqui. Informe o idioma, o texto [b]exatamente como aparece[/b], sua sugestão e onde ele aparece (mapa, opções do jogo, botão...). É pelo texto exato que eu encontro a frase no código. Se não der para copiar, mande uma captura de tela.
+
+Se preferir, [url=https://github.com/rickfre10/cimaps/issues/new?template=translation.yml]avise pelo GitHub[/url] ou corrija você mesmo com um pull request: veja o [url=https://github.com/rickfre10/cimaps/blob/main/CONTRIBUTING.md#translating]guia de tradução[/url] (em inglês).
+
+[hr][/hr]
+
+[b]Español[/b]
+
+¿Has visto una traducción incorrecta o extraña? Avísame aquí. Indica el idioma, el texto [b]exactamente como aparece[/b], tu sugerencia y dónde aparece (mapa, opciones del juego, botón...). Con el texto exacto encuentro la frase en el código. Si no puedes copiarlo, envía una captura de pantalla.
+
+Si lo prefieres, [url=https://github.com/rickfre10/cimaps/issues/new?template=translation.yml]avisa en GitHub[/url] o corrígelo directamente con un pull request: consulta la [url=https://github.com/rickfre10/cimaps/blob/main/CONTRIBUTING.md#translating]guía de traducción[/url] (en inglés).

@@ -24,7 +24,7 @@ Veja sua cidade como um mapa de verdade, no estilo Google Maps, no navegador: bu
 [*] [b]Origem e destino[/b]: como e por que as pessoas viajam entre os bairros
 [*] [b]Exportar[/b]: imagem PNG, vetor SVG ou GeoJSON para QGIS e outros programas de mapa
 [*] [b]Instalar como app[/b]: um clique cria um atalho na área de trabalho que abre o mapa numa janela própria
-[*] Disponível em português, inglês e espanhol, seguindo o idioma do jogo
+[*] Disponível em português, inglês e espanhol, seguindo o idioma do jogo. Achou um erro de tradução? Avise na aba Discussões
 [/list]
 
 [h2]Dicas[/h2]

@@ -1,0 +1,39 @@
+name: Translation
+description: Report a wrong or strange translation / Avise sobre uma tradução errada ou estranha
+labels: [translation]
+body:
+  - type: input
+    id: language
+    attributes:
+      label: Language
+      placeholder: German
+    validations:
+      required: true
+  - type: textarea
+    id: current
+    attributes:
+      label: Text as it appears now
+      description: Copy it exactly, in the same language, so that we can find it in the code. If you can't copy it, add a screenshot.
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: Better text
+      description: Not sure how to fix it? Leave this empty.
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where?
+      options:
+        - In the map (browser)
+        - In the game (button, options, messages)
+        - On the Steam page
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: What is wrong with it?
+      description: For example, wrong meaning, unnatural, or not the word the game uses. You can write in English or Portuguese.

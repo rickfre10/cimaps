@@ -24,7 +24,7 @@ Mira tu ciudad como un mapa de verdad, al estilo de Google Maps, en el navegador
 [*] [b]Origen y destino[/b]: cómo y por qué viaja la gente entre los distritos
 [*] [b]Exportar[/b]: imagen PNG, vector SVG o GeoJSON para QGIS y otros programas SIG
 [*] [b]Instalar como aplicación[/b]: con un clic se crea un acceso directo en el escritorio que abre el mapa en su propia ventana
-[*] Disponible en español, inglés y portugués, según el idioma del juego
+[*] Disponible en español, inglés y portugués, según el idioma del juego. ¿Has visto un error de traducción? Avísame en la pestaña Discusiones
 [/list]
 
 [h2]Consejos[/h2]
