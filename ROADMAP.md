@@ -9,6 +9,11 @@ What we would like to do next. There are no dates, and the order may change.
 
 ## Planned
 
+- **Compare saves and see the city's history.** Compare two versions of the same city to see what changed, starting with public
+  transport: passengers, load, queues and headway of each line. Then follow these numbers over time, to see whether a change in
+  the city worked. Today only the 5 most recent exports of each city are kept, so this also needs a longer history.
+- **Help with planning public transport.** Show how each line is used in a more visual way, and point out where to act: lines that
+  are too full or almost empty, long queues, and trips between districts that public transport does not serve well.
 - **Transit maps and diagrams.** Create maps of the metro and of the public transport network as a whole, including simplified
   diagrams like the ones found in stations.
 - **3D view.** See the city in 3D. The exported file already has the height of the terrain and of the buildings.
