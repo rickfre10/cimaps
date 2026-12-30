@@ -9,10 +9,16 @@
   const ic = (n, o) => Icons.svg(n, o);
   const tx = I18N.t, lbl = I18N.label, LOC = I18N.LOC;
   I18N.apply(document);
-  { const sel = $('langSel'); I18N.idiomas().forEach(l => { const o = document.createElement('option'); o.value = l; o.textContent = I18N.NOMES[l] || l; o.selected = l === I18N.lang; sel.append(o); });
-    sel.onchange = () => I18N.trocar(sel.value); }
   const dotIcon = g => Icons.has(g) ? ic(g, { size: 13, color: '#fff' }) : esc(g);
   Icons.hydrate(document);
+
+  // bandeiras simplificadas em SVG: o Windows não desenha os emojis de bandeira
+  const bandeira = d => `<svg class="ic flag" viewBox="0 0 60 42" width="21" height="15" aria-hidden="true">${d}</svg>`;
+  const BANDEIRAS = {
+    pt: bandeira('<rect width="60" height="42" rx="5" fill="#009c3b"/><path d="M6 21 30 5l24 16-24 16Z" fill="#ffdf00"/><circle cx="30" cy="21" r="9.5" fill="#002776"/><path d="M20.9 18.7q9.5-2.5 18.5 4" fill="none" stroke="#fff" stroke-width="2"/>'),
+    en: bandeira('<rect width="60" height="42" fill="#012169"/><path d="M0 0 60 42M60 0 0 42" stroke="#fff" stroke-width="9"/><path d="M0 0 60 42M60 0 0 42" stroke="#c8102e" stroke-width="3.5"/><path d="M30 0V42M0 21H60" stroke="#fff" stroke-width="14"/><path d="M30 0V42M0 21H60" stroke="#c8102e" stroke-width="8"/>'),
+    es: bandeira('<rect width="60" height="42" fill="#aa151b"/><rect y="10.5" width="60" height="21" fill="#f1bf00"/><path d="M13 16h9v7a4.5 4.5 0 0 1-9 0Z" fill="#aa151b"/>'),
+  };
 
   /* =============================== estado do mapa =============================== */
   let D = null, imgs = {}, urls = [], curId = null;
@@ -61,10 +67,8 @@
   function irBiblioteca() { history.replaceState(null, '', '#/biblioteca'); mostrar('lib'); renderBiblioteca(); }
 
   /* =============================== apoio ao mod =============================== */
-  // bandeira em SVG: o Windows não desenha os emojis de bandeira
-  const BR = '<svg class="ic" viewBox="0 0 60 42" width="21" height="15" aria-hidden="true"><rect width="60" height="42" rx="5" fill="#009c3b"/><path d="M6 21 30 5l24 16-24 16Z" fill="#ffdf00"/><circle cx="30" cy="21" r="9.5" fill="#002776"/><path d="M20.9 18.7q9.5-2.5 18.5 4" fill="none" stroke="#fff" stroke-width="2"/></svg>';
   const APOIO = { steam: 'https://steamcommunity.com/sharedfiles/filedetails/?id=3864874473',
-    doar: [['sup.kofi', 'https://ko-fi.com/rickfre', ic('globe', { size: 17, color: '#005a72' })], ['sup.mp', 'https://link.mercadopago.com.br/rickfre', BR]] };
+    doar: [['sup.kofi', 'https://ko-fi.com/rickfre', ic('globe', { size: 17, color: 'var(--marca-tx)' })], ['sup.mp', 'https://link.mercadopago.com.br/rickfre', BANDEIRAS.pt]] };
   { const FECHADO = 'moderncsl:apoioFechado';
     let fechado = false; try { fechado = localStorage.getItem(FECHADO) === '1'; } catch (e) { /* sem localStorage */ }
     const ver = f => { $('apoio').hidden = f; $('apoioBtn').hidden = !f; try { localStorage.setItem(FECHADO, f ? '1' : '0'); } catch (e) { /* */ } };
@@ -596,9 +600,8 @@
   let lastMouse = null;
   function updateStatus() {
     const m = lastMouse || { x: W / 2, y: H / 2 };
-    $('coords').textContent = tx('map.coords', { x: Math.round(wx(m.x)), y: Math.round(wy(m.y)) });
-    let t = 10; for (const v of [10, 20, 50, 100, 200, 500, 1000, 2000, 5000]) if (v * view.s <= 110) t = v;
-    $('scalebar').style.width = (t * view.s) + 'px'; $('scaleTxt').textContent = t >= 1000 ? (t / 1000) + ' km' : t + ' m';
+    $('coords').textContent = tx('map.coords', { x: Config.fmt('curto', wx(m.x)), y: Config.fmt('curto', wy(m.y)) });
+    const e = Config.escala(view.s, 110); $('scalebar').style.width = e.px + 'px'; $('scaleTxt').textContent = e.txt;
   }
 
   /* =============================== navegação =============================== */
@@ -666,7 +669,7 @@
   function showInfo(html) { esconderDrawer(); infoBody.innerHTML = html; infoEl.style.display = 'block'; dirty = true; }
   function closeInfo() { sel = null; infoEl.style.display = 'none'; esconderDrawer(); dirty = true; }
   $('infoX').onclick = closeInfo; $('drawerX').onclick = closeInfo;
-  const coordTxt = (x, y) => tx('map.coords', { x: Math.round(x), y: Math.round(y) });
+  const coordTxt = (x, y) => tx('map.coords', { x: Config.html('curto', x), y: Config.html('curto', y) });
   function selectPOI(p) {
     let b = null; for (const q of D.predios) if (q[0] === p[0] && Math.hypot(q.c[0] - p[2], q.c[1] - p[3]) < 4) { b = q; break; }
     sel = b ? { type: 'bld', ref: b, x: b.c[0], y: b.c[1] } : { type: 'poi', x: p[2], y: p[3] };
@@ -700,12 +703,12 @@
     const md = r[6]; let extra = '';
     if (md) { const tot = md[0] + md[1], ow = tot > 0 && (!md[0] || !md[1]);
       extra = `<p>${ow ? tx('road.oneWay') : tot ? tx('road.twoWay') : tx('road.noCars')}${tot ? ` · ${tx(tot > 1 ? 'road.lanesN' : 'road.lanes1', { n: tot })}${md[0] && md[1] ? ` (${md[0]} + ${md[1]})` : ''}` : ''}</p>${md[5] != null ? `<p>${tx('road.trafficAvg', { v: `<b style="color:${corTraf(md[5])}">${md[5]}%</b>`, p: md[6] })}</p><p style="font-size:12px">${tx('road.trafficNow', { v: md[2] })}</p>` : `<p>${tx('road.trafficExport', { v: md[2] })}</p>`}${md[3] ? '<p>' + tx('road.carBan') + '</p>' : ''}${md[4] ? '<p>' + tx('road.heavyBan') + '</p>' : ''}`; }
-    showInfo(`<span class="tag" style="background:#5f6368">${esc(KIND_PT[r[0]] || tx('road.generic'))}</span><h3>${esc(nome || tx('road.unnamed'))}</h3><p>${tx('road.width', { n: Math.round(r[1]) })}</p>${extra}`);
+    showInfo(`<span class="tag" style="background:#5f6368">${esc(KIND_PT[r[0]] || tx('road.generic'))}</span><h3>${esc(nome || tx('road.unnamed'))}</h3><p>${tx('road.width', { n: Config.html('curto', r[1]) })}</p>${extra}`);
   }
 
 
   /* =============================== drawer do edifício =============================== */
-  const fmtM = m => m >= 1000 ? (m / 1000).toFixed(1).replace('.', ',') + ' km' : Math.round(m) + ' m';
+  const fmtM = m => Config.html('dist', m);   // HTML
   const fmtT = sg => { const m = Math.max(1, Math.round(sg / 60)); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + (m % 60) + ' min'; };
   function areaPoly(p) { let a = 0; const n = p.length / 2; for (let i = 0, j = n - 1; i < n; j = i++) a += p[2 * j] * p[2 * i + 1] - p[2 * i] * p[2 * j + 1]; return Math.abs(a) / 2; }
   function nearestRoad(x, y) {
@@ -734,9 +737,9 @@
     if (!poi || titulo !== lab) sobre.push(linha(tx('bld.type'), esc(lab)));
     if (pref) sobre.push(linha(tx('bld.prefab'), `<code>${esc(pref)}</code>`));
     const m = /(\d)x(\d)/i.exec(pref || '');
-    if (m) sobre.push(linha(tx('bld.lot'), tx('bld.lotVal', { a: m[1], b: m[2], am: m[1] * 8, bm: m[2] * 8 })));
-    if (b) sobre.push(linha(tx('bld.area'), Math.round(areaPoly(b[2])).toLocaleString(LOC) + ' m²'));
-    if (poi) sobre.push(linha(tx('bld.alt'), poi[4] + ' m'));
+    if (m) sobre.push(linha(tx('bld.lot'), tx('bld.lotVal', { a: m[1], b: m[2], am: Config.html('curto', m[1] * 8), bm: Config.html('curto', m[2] * 8) })));
+    if (b) sobre.push(linha(tx('bld.area'), Config.html('area', areaPoly(b[2]))));
+    if (poi) sobre.push(linha(tx('bld.alt'), Config.html('curto', poi[4])));
     const pai = b && b[6] && D._byId.get(b[6]);
     if (pai) sobre.push(linha(tx('bld.partOf'), esc(pai[3] != null ? D.bnames[pai[3]] : lbl(D.labels[pai[1]]))));
     const filhos = b && b[7] ? b[7].split(/[^0-9]+/).map(i => D._byId.get(i)).filter(Boolean) : [];
@@ -757,7 +760,7 @@
       if (mo[6]) pess.push(linha(tx('bld.visitors'), mo[6]));
       if (mo[7]) pess.push(linha(tx('bld.status'), tx('bld.abandoned')));
     }
-    loc.push(linha(tx('bld.coords'), tx('bld.coordsVal', { x: Math.round(cx), y: Math.round(cy) })));
+    loc.push(linha(tx('bld.coords'), tx('bld.coordsVal', { x: Config.html('curto', cx), y: Config.html('curto', cy) })));
     const trn = parada ? linha(tx('bld.nearStop'), `${esc(parada.l.nome)} <span class="mut">· ${fmtM(parada.d)}</span>`) : linha(tx('bld.nearStop'), '<span class="mut">' + tx('bld.noneM') + '</span>');
     const serv = ['edu', 'hea', 'fire', 'pol'].map(k => { const n = nearestPOI(cx, cy, k); return linha(lbl(D.cats[k][0]), n ? `${esc(lbl(n.p[1]))} <span class="mut">· ${fmtM(n.d)}</span>` : '<span class="mut">' + tx('bld.none') + '</span>'); });
 
@@ -866,7 +869,7 @@
     $('drawerBody').innerHTML = `<span class="tag" style="background:${esc(l.cor)}">${esc(tipoLinha(l))}</span><h2>${esc(l.nome)}</h2><p class="sub">${esc(nomePontas(l))}</p>
       <div class="acts"><button class="btn" id="voltaTab">${ic('table', { size: 16 })} ${tx('tab.open')}</button></div>
       <section><h4>${tx('line.usage')}</h4><dl>${item('tab.pax', num0(c.pax), 'tab.pax.tip')}${item('tab.cap', num0(c.capSemana), 'tab.cap.tip')}${item('tab.use', barraOc(c.uso), 'tab.use.tip')}</dl></section>
-      <section><h4>${tx('line.service')}</h4><dl>${item('tab.veh', tx('line.vehOf', { v: c.veic, a: c.alvo }), 'tab.veh.tip')}${item('line.seats', num0(c.lug))}${item('tab.headway', tempo(c.intervaloS), 'tab.headway.tip')}${item('tab.lap', tempo(c.voltaS), 'tab.lap.tip')}${item('line.length', c.km ? f1(c.km) + ' km' : '—')}</dl></section>
+      <section><h4>${tx('line.service')}</h4><dl>${item('tab.veh', tx('line.vehOf', { v: c.veic, a: c.alvo }), 'tab.veh.tip')}${item('line.seats', num0(c.lug))}${item('tab.headway', tempo(c.intervaloS), 'tab.headway.tip')}${item('tab.lap', tempo(c.voltaS), 'tab.lap.tip')}${item('line.length', c.km ? Config.html('longo', c.km * 1000) : '—')}</dl></section>
       <section class="dest"><h4>${tx('line.highlights')}</h4>${destaques}</section>
       <section><h4>${tx('line.profile')}</h4><p class="note" style="margin:0 0 6px">${tx('line.profile.note')}</p><ol class="perfil">${passos}</ol></section>`;
     $('voltaTab').onclick = abrirTabela;
@@ -987,7 +990,7 @@
     campo = w; const inp = $(w === 'a' ? 'rA' : 'rB'), t = norm(inp.value.trim()), box = $('rResults');
     if (!t) { box.style.display = 'none'; return; }
     const toks = t.split(/\s+/), lista = idx.filter(i => i.xy && toks.every(k => norm(i.t + ' ' + i.sub + ' ' + (i.kw || '')).includes(k))).slice(0, 8);
-    box.innerHTML = lista.length ? lista.map((r, i) => `<div data-i="${i}"><span class="dot" style="background:${r.col}">${dotIcon(r.g)}</span><span>${esc(r.t)}<small>${esc(r.sub)}</small></span></div>`).join('') : '<div style="color:#5f6368">' + tx('search.none') + '</div>';
+    box.innerHTML = lista.length ? lista.map((r, i) => `<div data-i="${i}"><span class="dot" style="background:${r.col}">${dotIcon(r.g)}</span><span>${esc(r.t)}<small>${esc(r.sub)}</small></span></div>`).join('') : '<div style="color:var(--mut)">' + tx('search.none') + '</div>';
     box.style.display = 'block'; box._l = lista;
   }
   ['a', 'b'].forEach(w => { const inp = $(w === 'a' ? 'rA' : 'rB'); inp.addEventListener('input', () => { R[w] = null; R.res = null; $('rRes').innerHTML = ''; dirty = true; buscaCampo(w); }); inp.addEventListener('focus', () => buscaCampo(w)); });
@@ -1021,7 +1024,7 @@
     const t = norm(q.value.trim()); clr.style.display = q.value ? 'flex' : 'none';
     if (!t) { res.style.display = 'none'; return; }
     const toks = t.split(/\s+/); shown = idx.filter(i => { const h = norm(i.t + ' ' + i.sub + ' ' + (i.kw || '')); return toks.every(k => h.includes(k)); }).slice(0, 14); hi = -1;
-    res.innerHTML = shown.length ? shown.map((r, i) => `<div data-i="${i}"><span class="dot" style="background:${r.col}">${dotIcon(r.g)}</span><span>${esc(r.t)}<small>${esc(r.sub)}</small></span></div>`).join('') : '<div style="color:#5f6368">' + tx('search.noneHint') + '</div>';
+    res.innerHTML = shown.length ? shown.map((r, i) => `<div data-i="${i}"><span class="dot" style="background:${r.col}">${dotIcon(r.g)}</span><span>${esc(r.t)}<small>${esc(r.sub)}</small></span></div>`).join('') : '<div style="color:var(--mut)">' + tx('search.noneHint') + '</div>';
     res.style.display = 'block';
   }
   q.addEventListener('input', renderResults);
@@ -1047,10 +1050,10 @@
     transito: degrade('gTr', '<rect x="1" y="5" width="22" height="6" rx="3" fill="url(#gTr)"/>'),
     lotacao: degrade('gLo', '<path d="M1.5 7Q12 6.4 21.5 3a2 2 0 0 1 1.5 2v6a2 2 0 0 1-1.5 2Q12 9.6 1.5 9Z" fill="url(#gLo)"/>'),
     semaforos: '<rect x="8.5" y="0" width="7" height="16" rx="3" fill="#3c4043"/><circle cx="12" cy="3.4" r="1.7" fill="#ea4335"/><circle cx="12" cy="8" r="1.7" fill="#fbbc04"/><circle cx="12" cy="12.6" r="1.7" fill="#34a853"/>',
-    ruas: '<path d="M1 13.5H23" stroke="#c4c7cc" stroke-width="2.4"/><text x="12" y="9.5" text-anchor="middle" font-size="10.5" font-weight="600" fill="#3c4043">Aa</text>',
+    ruas: '<path d="M1 13.5H23" stroke="#c4c7cc" stroke-width="2.4"/><text x="12" y="9.5" text-anchor="middle" font-size="10.5" font-weight="600" style="fill:var(--tx2)">Aa</text>',
     trilhos: '<path d="M1 8H23" stroke="#6d7278" stroke-width="5"/><path d="M2 8H23" stroke="#fff" stroke-width="2.4" stroke-dasharray="4 3"/>',
     rotulos: '<circle cx="4.5" cy="8" r="3.8" fill="#d93025"/><text x="10" y="12" font-size="11" font-weight="600" fill="#d93025">Ab</text>',
-    nomes: '<text x="12" y="12" text-anchor="middle" font-size="10.5" font-weight="700" letter-spacing="1.5" fill="#5f6368">AB</text>',
+    nomes: '<text x="12" y="12" text-anchor="middle" font-size="10.5" font-weight="700" letter-spacing="1.5" style="fill:var(--mut)">AB</text>',
     distritos: '<path d="M4 4.5C7 .5 12 2.5 15.5 1.8S23 5 22 9s-5 5.5-9 4.7S3.5 15.5 2 11.5 2 7 4 4.5Z" fill="rgba(66,133,244,.2)" stroke="#5f6368" stroke-width="1.2" stroke-dasharray="3 2"/>',
     energia: '<path d="M1 8H23" stroke="#f9ab00" stroke-width="1.6" stroke-dasharray="4 3"/>',
     desejos: '<path d="M2 13.5Q10 0 20 8" fill="none" stroke="#7b1fa2" stroke-opacity=".6" stroke-width="2.8"/><path d="M23 11.5 16.5 10.5 20.5 5Z" fill="#7b1fa2"/>',
@@ -1101,7 +1104,7 @@
     }
     const pct = n => tot ? (100 * n / tot).toLocaleString(LOC, { maximumFractionDigits: n / tot < .1 ? 1 : 0 }) + '%' : '—';
     const barra = (n, cor) => `<span style="display:inline-block;height:8px;width:${Math.max(2, 120 * n / (tot || 1))}px;background:${cor};border-radius:3px;vertical-align:middle;margin-right:6px"></span>`;
-    const tab = (cab, linhas) => `<table style="width:100%;border-collapse:collapse;font-size:13px"><tr>${cab.map(c => `<th style="text-align:left;border-bottom:1px solid #dadce0;padding:3px 4px">${c}</th>`).join('')}</tr>${linhas.map(l => `<tr>${l.map(c => `<td style="padding:3px 4px;border-bottom:1px solid #f1f3f4">${c}</td>`).join('')}</tr>`).join('')}</table>`;
+    const tab = (cab, linhas) => `<table style="width:100%;border-collapse:collapse;font-size:13px"><tr>${cab.map(c => `<th style="text-align:left;border-bottom:1px solid var(--line);padding:3px 4px">${c}</th>`).join('')}</tr>${linhas.map(l => `<tr>${l.map(c => `<td style="padding:3px 4px;border-bottom:1px solid var(--hover)">${c}</td>`).join('')}</tr>`).join('')}</table>`;
     const modosOrd = [...porModo].sort((a, b) => b[1] - a[1]).slice(0, 12);
     const motOrd = [...porMotivo].sort((a, b) => b[1] - a[1]);
     const pares = O.lst.slice().sort((a, b) => b.n - a.n).slice(0, 20);
@@ -1328,7 +1331,7 @@
       <h4>${tx('diag.buildings')}</h4>
       <div class="verdict ${bl ? 'ok' : 'no'}">${bl ? `${ic('check', { size: 16 })}<span>${tx('diag.bldOk', { n: d.bldProprios })}</span>` : `${ic('circle-alert', { size: 16 })}<span>${tx('diag.bldNo')}</span>`}</div>
       <p class="mut" style="font-size:13px;margin:4px 0">${tx('diag.bldTypes')}</p>${lista(d.topPrefabBld)}
-      <h4>${tx('diag.lines')}</h4>${(d.linhasInfo || []).length ? '<ul>' + d.linhasInfo.map(l => `<li><b>${esc(l.n)}</b> (${(l.t === 'Train' ? tx('line.train') : l.t === 'Tram' ? tx('line.tram') : tx('line.bus')).toLowerCase()}): ${l.arq != null ? tx('diag.lineStops', { n: l.arq }) : ''}${tx('diag.lineUsed', { n: l.u })}${l.r ? `, <span style="color:#d93025">${tx('diag.lineStraight', { n: l.r })}</span>` : ''}${l.tr ? '' : tx('diag.lineNoPath')}</li>`).join('') + '</ul>' : '<p class="mut" style="font-size:13px">' + tx('diag.linesNone') + '</p>'}
+      <h4>${tx('diag.lines')}</h4>${(d.linhasInfo || []).length ? '<ul>' + d.linhasInfo.map(l => `<li><b>${esc(l.n)}</b> (${(l.t === 'Train' ? tx('line.train') : l.t === 'Tram' ? tx('line.tram') : tx('line.bus')).toLowerCase()}): ${l.arq != null ? tx('diag.lineStops', { n: l.arq }) : ''}${tx('diag.lineUsed', { n: l.u })}${l.r ? `, <span style="color:var(--perigo)">${tx('diag.lineStraight', { n: l.r })}</span>` : ''}${l.tr ? '' : tx('diag.lineNoPath')}</li>`).join('') + '</ul>' : '<p class="mut" style="font-size:13px">' + tx('diag.linesNone') + '</p>'}
       <h4>${tx('diag.also')}</h4><ul><li>${tx('diag.districts', { n: d.distritos })}</li><li>${tx('diag.namedLines', { n: d.linhas })}</li></ul>
       <h4>${tx('diag.mod')}</h4>${D.mod ? `<ul><li>${tx('diag.modExported', { date: esc(D.mod.gerado || ''), game: esc((D.mod.jogo || '').slice(0, 10)) })}</li>
         <li>${tx('diag.modLines', { n: D.mod.res.linhas, s: D.mod.amostras ? D.mod.amostras.samples : 0 })}</li>
@@ -1346,6 +1349,29 @@
   $('dlgX').onclick = () => { $('dlg').hidden = true; };
   new MutationObserver(() => { if ($('dlg').hidden) $('dlg').classList.remove('larga'); }).observe($('dlg'), { attributes: true, attributeFilter: ['hidden'] });
   $('dlg').addEventListener('click', e => { if (e.target === $('dlg')) $('dlg').hidden = true; });
+
+  /* =============================== configurações =============================== */
+  const REPO = 'https://github.com/rickfre10/cimaps', REABRIR = 'moderncsl:reabrirConfig';
+  function abrirConfig() {
+    const grupo = (k, titulo, ops, atual, nota) => `<h4>${tx(titulo)}</h4><div class="seg" role="group" aria-label="${esc(tx(titulo))}">${ops.map(([v, t]) => `<button data-k="${k}" data-v="${v}" class="${v === atual ? 'on' : ''}" aria-pressed="${v === atual}">${t}</button>`).join('')}</div>${nota ? `<p class="mut nota">${tx(nota)}</p>` : ''}`;
+    const pref = (k, titulo, chaves, nota) => grupo(k, titulo, Config.OPCOES[k].map(v => [v, tx(chaves + v)]), Config.get(k), nota);
+    $('dlgBody').innerHTML = `<div id="cfg"><h3>${tx('cfg.title')}</h3>
+      ${grupo('idioma', 'cfg.lang', [['', tx('cfg.lang.auto')], ...I18N.idiomas().map(l => [l, (BANDEIRAS[l] || '') + ' ' + esc(I18N.NOMES[l] || l)])], I18N.escolhido(), 'cfg.lang.note')}
+      ${pref('unidades', 'cfg.units', 'cfg.units.')}
+      ${pref('tema', 'cfg.theme', 'cfg.theme.', 'cfg.theme.note')}
+      <h4>${tx('cfg.about')}</h4><p class="mut nota">${tx('cfg.about.body')}</p>
+      <div class="links"><a class="btn" href="${REPO}" target="_blank" rel="noopener">${tx('cfg.source')}</a><a class="btn" href="${REPO}/blob/main/LICENSE-EXCEPTION.md" target="_blank" rel="noopener">${tx('cfg.license')}</a></div></div>`;
+    $('dlgBody').querySelectorAll('[data-k]').forEach(b => b.onclick = () => {
+      const { k, v } = b.dataset;
+      if (k === 'idioma') { if (v === I18N.escolhido()) return; try { sessionStorage.setItem(REABRIR, '1'); } catch (e) { /* */ } I18N.trocar(v); return; }   // recarrega a página
+      Config.set(k, v);
+      b.parentNode.querySelectorAll('button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
+      if (k === 'unidades') { Config.atualizar(document); dirty = true; }
+    });
+    $('dlg').hidden = false;
+  }
+  $('cfgBtn').onclick = $('cfgMapaBtn').onclick = abrirConfig;
+  try { if (sessionStorage.getItem(REABRIR)) { sessionStorage.removeItem(REABRIR); abrirConfig(); } } catch (e) { /* sem sessionStorage */ }
 
   /* =============================== início =============================== */
   function atualizarModo() {

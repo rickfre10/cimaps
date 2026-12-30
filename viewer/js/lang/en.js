@@ -2,7 +2,23 @@
  * translate the values (keep the keys and the {placeholders}) and add its <script> to index.html. */
 I18N.add('en', {
   'app.title': 'Cimaps — Cities: Skylines maps',
-  'lang.label': 'Language',
+  // configurações
+  'cfg.title': 'Settings',
+  'cfg.lang': 'Language',
+  'cfg.lang.auto': 'Automatic',
+  'cfg.lang.note': 'The language of the game, or of the browser. Pick another one to always use it here, whatever the game uses.',
+  'cfg.units': 'Units',
+  'cfg.units.metrico': 'Metric (m, km)',
+  'cfg.units.imperial': 'Imperial (ft, mi)',
+  'cfg.theme': 'Theme',
+  'cfg.theme.claro': 'Light',
+  'cfg.theme.escuro': 'Dark',
+  'cfg.theme.auto': 'Same as the system',
+  'cfg.theme.note': 'The theme changes menus and panels. The map keeps its colors.',
+  'cfg.about': 'About Cimaps',
+  'cfg.about.body': 'Free software, under the GPL 3.0 or later, with an exception for the game. You can use, change and share it. It comes without any warranty.',
+  'cfg.source': 'Source code',
+  'cfg.license': 'License',
 
   'lib.shortcut': 'Desktop shortcut',
   'lib.shortcut.title': 'Create a Cimaps desktop shortcut',
@@ -57,7 +73,7 @@ I18N.add('en', {
 
   'map.myMaps': 'Back to my maps', 'map.search': 'Search streets, schools, hospitals, lines, districts…', 'map.clear': 'Clear',
   'map.directions': 'Directions', 'map.layers': 'Layers', 'map.zoomIn': 'Zoom in', 'map.zoomOut': 'Zoom out', 'map.home': 'Back to the initial view',
-  'map.close': 'Close', 'map.coords': 'East {x} m · North {y} m',
+  'map.close': 'Close', 'map.coords': 'East {x} · North {y}',
   'search.none': 'Nothing found.', 'search.noneHint': 'Nothing found. Try: street, school, hospital, fire, train…',
   'search.district': 'District', 'search.busLine': 'Bus line', 'search.tramLine': 'Tram line', 'search.trainLine': 'Train line',
   'search.stops': '{n} stops', 'search.of': '({i} of {n})',
@@ -77,7 +93,7 @@ I18N.add('en', {
   'road.hwy': 'Highway', 'road.large': 'Avenue (large road)', 'road.medium': 'Medium road', 'road.small': 'Street', 'road.gravel': 'Gravel road',
   'road.ped': 'Pedestrian path', 'road.calc': 'Pedestrian street (pedestrians and services)', 'road.busv': 'Bus-only road', 'road.quay': 'Quay / canal', 'road.canal': 'Canal', 'road.pista': 'Airport runway',
   'road.generic': 'Road', 'road.unnamed': 'Unnamed road', 'road.noName': '(unnamed)',
-  'road.width': 'Width: {n} m', 'road.oneWay': 'One-way', 'road.twoWay': 'Two-way', 'road.noCars': 'No car lanes',
+  'road.width': 'Width: {n}', 'road.oneWay': 'One-way', 'road.twoWay': 'Two-way', 'road.noCars': 'No car lanes',
   'road.lanes1': '{n} car lane', 'road.lanesN': '{n} car lanes',
   'road.trafficAvg': 'Average traffic: {v} · peak {p}%', 'road.trafficNow': 'At export time: {v}%',
   'road.trafficExport': 'Traffic at export time: {v}%', 'road.carBan': 'No cars allowed', 'road.heavyBan': 'No heavy vehicles allowed',
@@ -131,7 +147,7 @@ I18N.add('en', {
   'stop.week': 'Line: {r} residents and {t} tourists last week · ',
   'stop.vehicles': '{v} of {a} vehicles · {p} of {c} seats taken now',
 
-  'bld.building': 'Building', 'bld.type': 'Type', 'bld.prefab': 'In-game asset', 'bld.lot': 'Lot', 'bld.lotVal': '{a}×{b} cells ({am}×{bm} m)',
+  'bld.building': 'Building', 'bld.type': 'Type', 'bld.prefab': 'In-game asset', 'bld.lot': 'Lot', 'bld.lotVal': '{a}×{b} cells ({am} × {bm})',
   'bld.area': 'Footprint area', 'bld.alt': 'Elevation', 'bld.partOf': 'Part of', 'bld.subs': 'Sub-buildings',
   'bld.nearStreet': 'Nearest street', 'bld.district': 'District', 'bld.outside': 'outside districts', 'bld.nearDistrict': 'Nearest district',
   'bld.park': 'Park / area', 'bld.residents': 'Residents', 'bld.households': 'in {n} households', 'bld.workers': 'Workers',

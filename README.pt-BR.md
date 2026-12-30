@@ -11,6 +11,7 @@ Um mod de **Cities: Skylines** (o primeiro jogo) que mostra sua cidade no navega
 - Lotação, filas e intervalo de cada linha
 - Camadas de trânsito, semáforos, bairros, e origem e destino das viagens
 - Exportação em PNG, SVG ou GeoJSON
+- Unidades métricas ou imperiais, tema claro ou escuro
 - Português, inglês e espanhol
 
 O mapa roda no seu computador. Sua cidade não é enviada para lugar nenhum.

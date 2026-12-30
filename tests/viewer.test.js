@@ -32,6 +32,29 @@ test('arquivos citados no index.html e no manifesto existem', () => {
   for (const r of refs) assert.ok(fs.existsSync(path.join(V, r.split('?')[0])), r);
 });
 
+test('unidades: métrico por padrão, imperial converte só o texto', () => {
+  require('../viewer/js/config.js');
+  const C = globalThis.Config;
+  assert.equal(C.get('unidades'), 'metrico');
+  assert.deepEqual([C.fmt('dist', 850), C.fmt('dist', 1500), C.fmt('curto', -0.2), C.fmt('area', 1000)], ['850 m', '1.5 km', '0 m', '1,000 m²']);
+  assert.deepEqual(C.escala(0.05, 110), { px: 100, txt: '2 km' });
+  C.set('unidades', 'imperial');
+  assert.deepEqual([C.fmt('dist', 100), C.fmt('dist', 1609.344), C.fmt('longo', 804.672), C.fmt('area', 100)], ['328 ft', '1.0 mi', '0.5 mi', '1,076 ft²']);
+  assert.equal(C.escala(0.05, 110).txt, '1 mi');
+  assert.match(C.html('curto', 8), /data-u="curto" data-v="8">26 ft</);
+  C.set('unidades', 'invalido'); assert.equal(C.get('unidades'), 'imperial');
+  C.set('unidades', 'metrico');
+});
+
+test('idioma: a escolha nas configurações vale mais que o idioma enviado pelo jogo', () => {
+  const abrir = (escolha, url) => { const g = { 'moderncsl:langEscolhido': escolha, 'moderncsl:lang': 'es' }, w = {};
+    vm.runInNewContext(ler('js/i18n.js'), { window: w, URLSearchParams, location: { search: url }, navigator: { language: 'en-US' }, localStorage: { getItem: k => g[k] ?? null, setItem: (k, v) => { g[k] = v; } } });
+    for (const l of ['pt', 'en', 'es']) w.I18N.add(l, {}); return w.I18N.lang; };
+  assert.equal(abrir('pt', '?lang=en'), 'pt');
+  assert.equal(abrir(null, '?lang=en'), 'en');
+  assert.equal(abrir(null, ''), 'es');
+});
+
 const Rotas = require('../viewer/js/rotas.js') && globalThis.Rotas;
 // quadrado de 2 km: A(0,0) B(2000,0) C(2000,2000) D(0,2000); o lado A-B é mão única de A para B
 const via = (p, faixas) => ['medium', 16, 0, p, -1, 0, faixas];

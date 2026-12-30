@@ -6,16 +6,17 @@
  * - No HTML: data-i18n="chave" (texto), data-i18n-html, data-i18n-title, data-i18n-placeholder.
  * - Nomes gravados nos mapas (categorias e tipos de prédio são salvos em português na importação):
  *   I18N.label(texto) usa o bloco `labels` do catálogo (português -> idioma atual).
- * Idioma: ?lang= na URL (o mod manda o idioma do jogo) > escolha salva > idioma do navegador > inglês. */
+ * Idioma: escolha da pessoa nas configurações > ?lang= na URL (o mod manda o idioma do jogo) > último usado > navegador > inglês. */
 (function (g) {
   'use strict';
-  const CHAVE = 'moderncsl:lang', PADRAO = 'en';
+  const CHAVE = 'moderncsl:lang', ESCOLHA = 'moderncsl:langEscolhido', PADRAO = 'en';
   const cat = {};
-  let pedido = null;
+  let pedido = null, escolha = null;
   try {
     const q = (new URLSearchParams(location.search).get('lang') || '').toLowerCase();
     if (q) { pedido = q; localStorage.setItem(CHAVE, q); }
     if (!pedido) pedido = localStorage.getItem(CHAVE);
+    escolha = localStorage.getItem(ESCOLHA);
   } catch (e) { /* sem localStorage */ }
   const nav = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''])
     .map(l => String(l).toLowerCase().split('-')[0]);
@@ -25,10 +26,11 @@
     LOCALES: { pt: 'pt-BR', en: 'en-US', es: 'es-ES' },
     NOMES: { pt: 'Português', en: 'English', es: 'Español' },
     add(l, dict) { cat[l] = Object.assign(cat[l] || {}, dict); I._escolher(); },
+    escolhido() { return cat[escolha] ? escolha : ''; },   // '' = automático
     idiomas() { return Object.keys(cat); },
     _escolher() {
       const ok = l => l && cat[l];
-      I.lang = ok(pedido) ? pedido : (nav.find(ok) || (cat[PADRAO] ? PADRAO : Object.keys(cat)[0] || PADRAO));
+      I.lang = ok(escolha) ? escolha : ok(pedido) ? pedido : (nav.find(ok) || (cat[PADRAO] ? PADRAO : Object.keys(cat)[0] || PADRAO));
       I.LOC = I.LOCALES[I.lang] || I.lang;
     },
     t(k, v) {
@@ -54,8 +56,8 @@
       root.querySelectorAll('[data-i18n-placeholder]').forEach(el => { el.placeholder = I.t(el.dataset.i18nPlaceholder); });
       document.title = I.t('app.title');
     },
-    trocar(l) {
-      try { localStorage.setItem(CHAVE, l); } catch (e) { /* */ }
+    trocar(l) {   // '' volta ao automático
+      try { if (l) localStorage.setItem(ESCOLHA, l); else localStorage.removeItem(ESCOLHA); } catch (e) { /* */ }
       const u = new URL(location.href); u.searchParams.delete('lang');
       if (u.toString() === location.href) location.reload(); else location.replace(u.toString());
     },

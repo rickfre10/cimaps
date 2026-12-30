@@ -11,6 +11,7 @@ A mod for **Cities: Skylines** (the first game) that shows your city as a modern
 - Load, queues and headway for each transit line
 - Layers for traffic, traffic lights, districts, and trip origins and destinations
 - Export to PNG, SVG or GeoJSON
+- Metric or imperial units, light or dark theme
 - English, Portuguese and Spanish
 
 The map runs on your computer. Your city is not uploaded anywhere.

@@ -40,6 +40,7 @@ node --test "tests/*.test.js"
 | `parser.js` | Turns a `.cslmap` or `.moderncsl.json` into map data |
 | `rotas.js` | Directions (*rotas*) |
 | `linhas.js` | Transit line figures (*linhas*) |
+| `config.js` | Player settings: units and theme. Everything is stored in metres and converted only when shown |
 | `store.js` | Saved maps, in IndexedDB |
 | `pasta.js` | Reads the export folder (*pasta*) when the game is closed |
 | `i18n.js`, `lang/` | Translations |
@@ -70,7 +71,8 @@ Small fixes are welcome, even a single word.
 There are two sets of texts, and a complete translation covers both:
 
 1. **Viewer:** copy `viewer/js/lang/en.js` to `viewer/js/lang/<code>.js`. Translate the values, and keep the keys and the
-   `{placeholders}`. Then add the script to `viewer/index.html`, and the language to `LOCALES` and `NOMES` in `viewer/js/i18n.js`.
+   `{placeholders}`. Then add the script to `viewer/index.html`, the language to `LOCALES` and `NOMES` in `viewer/js/i18n.js`,
+   and a simplified flag to `BANDEIRAS` in `viewer/js/app.js`.
    In the `labels` block, the keys are in Portuguese because that is how building types are saved in the maps.
 2. **Mod:** add a catalog to `src/Txt.cs`.
 

@@ -1,7 +1,23 @@
 /* Catálogo: português (Brasil). Chaves iguais às de en.js. */
 I18N.add('pt', {
   'app.title': 'Cimaps — mapas do Cities: Skylines',
-  'lang.label': 'Idioma',
+  // configurações
+  'cfg.title': 'Configurações',
+  'cfg.lang': 'Idioma',
+  'cfg.lang.auto': 'Automático',
+  'cfg.lang.note': 'O idioma do jogo ou do navegador. Escolha outro para usar sempre ele aqui, qualquer que seja o do jogo.',
+  'cfg.units': 'Unidades',
+  'cfg.units.metrico': 'Métrico (m, km)',
+  'cfg.units.imperial': 'Imperial (ft, mi)',
+  'cfg.theme': 'Tema',
+  'cfg.theme.claro': 'Claro',
+  'cfg.theme.escuro': 'Escuro',
+  'cfg.theme.auto': 'Igual ao sistema',
+  'cfg.theme.note': 'O tema muda os menus e painéis. O mapa mantém as cores.',
+  'cfg.about': 'Sobre o Cimaps',
+  'cfg.about.body': 'Software livre, com a licença GPL 3.0 ou posterior e uma exceção para o jogo. Você pode usar, modificar e compartilhar. Não há nenhuma garantia.',
+  'cfg.source': 'Código-fonte',
+  'cfg.license': 'Licença',
 
   // biblioteca
   'lib.shortcut': 'Atalho na área de trabalho',
@@ -61,7 +77,7 @@ I18N.add('pt', {
   // mapa: busca e controles
   'map.myMaps': 'Voltar para meus mapas', 'map.search': 'Buscar ruas, escolas, hospitais, linhas, bairros…', 'map.clear': 'Limpar',
   'map.directions': 'Rotas', 'map.layers': 'Camadas', 'map.zoomIn': 'Aproximar', 'map.zoomOut': 'Afastar', 'map.home': 'Voltar à vista inicial',
-  'map.close': 'Fechar', 'map.coords': 'Leste {x} m · Norte {y} m',
+  'map.close': 'Fechar', 'map.coords': 'Leste {x} · Norte {y}',
   'search.none': 'Nada encontrado.', 'search.noneHint': 'Nada encontrado. Tente: rua, escola, hospital, bombeiros, trem…',
   'search.district': 'Bairro / distrito', 'search.busLine': 'Linha de ônibus', 'search.tramLine': 'Linha de VLT', 'search.trainLine': 'Linha de trem',
   'search.stops': '{n} paradas', 'search.of': '({i} de {n})',
@@ -83,7 +99,7 @@ I18N.add('pt', {
   'road.hwy': 'Rodovia', 'road.large': 'Avenida (via grande)', 'road.medium': 'Via média', 'road.small': 'Rua', 'road.gravel': 'Estrada de terra',
   'road.ped': 'Passagem de pedestres', 'road.calc': 'Calçadão (pedestres e serviços)', 'road.busv': 'Via exclusiva de ônibus', 'road.quay': 'Cais / canal', 'road.canal': 'Canal', 'road.pista': 'Pista de aeroporto',
   'road.generic': 'Via', 'road.unnamed': 'Via sem nome', 'road.noName': '(sem nome)',
-  'road.width': 'Largura: {n} m', 'road.oneWay': 'Mão única', 'road.twoWay': 'Mão dupla', 'road.noCars': 'Sem faixas de carro',
+  'road.width': 'Largura: {n}', 'road.oneWay': 'Mão única', 'road.twoWay': 'Mão dupla', 'road.noCars': 'Sem faixas de carro',
   'road.lanes1': '{n} faixa de carro', 'road.lanesN': '{n} faixas de carro',
   'road.trafficAvg': 'Trânsito médio: {v} · pico {p}%', 'road.trafficNow': 'No momento da exportação: {v}%',
   'road.trafficExport': 'Tráfego no momento da exportação: {v}%', 'road.carBan': 'Proibido para carros', 'road.heavyBan': 'Proibido para veículos pesados',
@@ -139,7 +155,7 @@ I18N.add('pt', {
   'stop.vehicles': '{v} de {a} veículos · {p} de {c} lugares ocupados agora',
 
   // edifício
-  'bld.building': 'Edifício', 'bld.type': 'Tipo', 'bld.prefab': 'Modelo no jogo', 'bld.lot': 'Lote', 'bld.lotVal': '{a}×{b} células ({am}×{bm} m)',
+  'bld.building': 'Edifício', 'bld.type': 'Tipo', 'bld.prefab': 'Modelo no jogo', 'bld.lot': 'Lote', 'bld.lotVal': '{a}×{b} células ({am} × {bm})',
   'bld.area': 'Área da edificação', 'bld.alt': 'Altitude', 'bld.partOf': 'Faz parte de', 'bld.subs': 'Subedifícios',
   'bld.nearStreet': 'Rua mais próxima', 'bld.district': 'Bairro', 'bld.outside': 'fora dos distritos', 'bld.nearDistrict': 'Bairro mais próximo',
   'bld.park': 'Parque / área', 'bld.residents': 'Moradores', 'bld.households': 'em {n} domicílios', 'bld.workers': 'Trabalhadores',
