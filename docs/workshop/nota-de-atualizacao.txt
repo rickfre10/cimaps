@@ -1,23 +1,23 @@
-[b]Campus DLC and water[/b]
+[b]Settings: units, theme and language[/b]
 [list]
-[*] Campus DLC buildings now appear on the map, and campuses show their names. Thanks to the player who reported this.
-[*] Rivers and lakes now follow the water in the game. On maps with sea level 0, the land was shown as if it were under water.
-[*] New on the map: canals with water, cable cars, surface and elevated metro tracks, and airport runways.
+[*] New: imperial units (feet and miles). Metric is still the default.
+[*] New: dark theme for menus and panels. The map keeps its colors.
+[*] You can now pick a language for the map and keep it, whatever language the game uses.
 [/list]
-To see the changes, restart the game and save your city again.
+To find them, click [b]Settings[/b] in your map library, or open the ⋮ menu on the map. Restart the game to get the update.
 
-[b]DLC Campus e água[/b]
+[b]Configurações: unidades, tema e idioma[/b]
 [list]
-[*] Os prédios da DLC Campus agora aparecem no mapa, e cada campus mostra o nome. Obrigado a quem avisou.
-[*] Rios e lagos agora seguem a água do jogo. Em mapas com nível do mar 0, a terra aparecia como se estivesse debaixo d'água.
-[*] Novo no mapa: canais com água, teleférico, trilhos de metrô de superfície e elevados e pistas de aeroporto.
+[*] Novo: unidades imperiais (pés e milhas). O padrão continua sendo o métrico.
+[*] Novo: tema escuro nos menus e painéis. O mapa mantém as cores.
+[*] Agora dá para escolher o idioma do mapa e manter essa escolha, qualquer que seja o idioma do jogo.
 [/list]
-Para ver as mudanças, reinicie o jogo e salve a cidade de novo.
+Para encontrar, clique em [b]Configurações[/b] na biblioteca de mapas ou abra o menu ⋮ no mapa. Reinicie o jogo para receber a atualização.
 
-[b]DLC Campus y agua[/b]
+[b]Configuración: unidades, tema e idioma[/b]
 [list]
-[*] Los edificios del DLC Campus ya aparecen en el mapa, y cada campus muestra su nombre. Gracias a quien avisó.
-[*] Los ríos y lagos ahora siguen el agua del juego. En mapas con nivel del mar 0, la tierra aparecía como si estuviera bajo el agua.
-[*] Nuevo en el mapa: canales con agua, teleférico, vías de metro en superficie y elevadas, y pistas de aeropuerto.
+[*] Nuevo: unidades imperiales (pies y millas). El sistema métrico sigue siendo el predeterminado.
+[*] Nuevo: tema oscuro en los menús y paneles. El mapa mantiene sus colores.
+[*] Ahora puedes elegir el idioma del mapa y mantenerlo, sea cual sea el idioma del juego.
 [/list]
-Para ver los cambios, reinicia el juego y vuelve a guardar la ciudad.
+Para encontrarlo, haz clic en [b]Configuración[/b] en la biblioteca de mapas o abre el menú ⋮ en el mapa. Reinicia el juego para recibir la actualización.
