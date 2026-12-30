@@ -40,6 +40,9 @@ Este es un mod independiente. No está afiliado a CSL Map View ni a su autor, ni
 
 Sin afiliación con Google. Probado en Windows.
 
+[h2]Código abierto[/h2]
+Cimaps es software libre, con licencia GPL-3.0. En [url=https://github.com/rickfre10/cimaps]GitHub[/url] puedes ver el código, [url=https://github.com/rickfre10/cimaps/issues]informar de un error o sugerir una idea[/url], ayudar con la traducción y ver [url=https://github.com/rickfre10/cimaps/blob/main/ROADMAP.md]lo que está previsto[/url].
+
 [h2]Apoya el mod[/h2]
 El mod es gratuito. Si te gusta, [b]valóralo y añádelo a favoritos[/b]: así lo encuentra más gente. Si además quieres donar:
 [list]

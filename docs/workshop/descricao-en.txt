@@ -34,13 +34,16 @@ See your city as a real, Google Maps-style map in your browser: search any stree
 [*] Click [b]Refresh[/b] in the map to load your latest save, even with the game closed. In Chrome and Edge, you choose the export folder once.
 [*] Leave the game running unpaused for a few minutes before exporting. The mod samples queues and line load as you play.
 [*] Only the 5 most recent exports of each city are kept.
-[*] Exports are saved in %USERPROFILE%\Saved Games\Cimaps (Options → Cimaps → Open folder).
+[*] Exports are saved in %USERPROFILE%\Saved Games\Cimaps (Options → Cimaps → Open export folder).
 [/list]
 
 [h2]CSL Map View[/h2]
 This is an independent mod. It is not affiliated with or endorsed by CSL Map View or its author, and it does not need that mod to work. It is compatible with its files: you can import a .cslmap or .cslmap.gz into the map library. Those files don't include game data such as residents, jobs and line usage.
 
 Not affiliated with Google. Tested on Windows.
+
+[h2]Open source[/h2]
+Cimaps is free software, under the GPL-3.0 license. On [url=https://github.com/rickfre10/cimaps]GitHub[/url] you can read the code, [url=https://github.com/rickfre10/cimaps/issues]report a bug or suggest an idea[/url], help with a translation, and see [url=https://github.com/rickfre10/cimaps/blob/main/ROADMAP.md]what is planned[/url].
 
 [h2]Support the mod[/h2]
 The mod is free. If you enjoy it, [b]rate it and add it to your favorites[/b]: it helps more people find it. If you'd also like to donate:
@@ -85,13 +88,16 @@ Veja sua cidade como um mapa de verdade, no estilo Google Maps, no navegador: bu
 [*] Clique em [b]Atualizar[/b] no mapa para carregar o último save, mesmo com o jogo fechado. No Chrome e no Edge, você escolhe a pasta dos exports uma vez.
 [*] Deixe o jogo rodando, despausado, alguns minutos antes de exportar. O mod mede filas e lotação enquanto você joga.
 [*] Ficam guardados só os 5 exports mais recentes de cada cidade.
-[*] Os exports ficam em %USERPROFILE%\Saved Games\Cimaps (Opções → Cimaps → Abrir pasta).
+[*] Os exports ficam em %USERPROFILE%\Saved Games\Cimaps (Opções → Cimaps → Abrir pasta de exportação).
 [/list]
 
 [h2]CSL Map View[/h2]
 Este é um mod independente. Não tem afiliação com o CSL Map View nem com o autor dele, e não precisa dele para funcionar. É compatível com os arquivos dele: dá para importar um .cslmap ou .cslmap.gz na biblioteca de mapas. Esses arquivos não trazem dados do jogo, como moradores, empregos e uso das linhas.
 
 Sem afiliação com o Google. Testado no Windows.
+
+[h2]Código aberto[/h2]
+O Cimaps é software livre, com a licença GPL-3.0. No [url=https://github.com/rickfre10/cimaps]GitHub[/url] você pode ver o código, [url=https://github.com/rickfre10/cimaps/issues]relatar um erro ou sugerir uma ideia[/url], ajudar na tradução e ver [url=https://github.com/rickfre10/cimaps/blob/main/ROADMAP.md]o que está planejado[/url].
 
 [h2]Apoie o mod[/h2]
 O mod é gratuito. Se você curtiu, [b]avalie e adicione aos favoritos[/b]: ajuda mais gente a encontrar. Se também quiser doar:
